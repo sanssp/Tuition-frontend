@@ -494,6 +494,8 @@ export default function Students() {
                       return (
                         <a
                           href={`tel:${digits}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
                           className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer"
                           title={`Call ${student.name} (${digits})`}
