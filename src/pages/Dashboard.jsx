@@ -35,6 +35,7 @@ import { Button } from "../components/ui/Button";
 import { DashboardSkeleton } from "../components/ui/Skeleton";
 import { MobileHeaderActions } from "../components/layout/MobileHeader";
 import { toLocalDateStr, getBatchAccent } from "../lib/utils";
+import api from "../lib/api";
 
 function StatCard({ title, value, icon: Icon, trend, subtext, isClickable = false, onClick }) {
   return (
@@ -160,6 +161,40 @@ export default function Dashboard() {
   }, [students, feePayments]);
 
   const todayStr = toLocalDateStr();
+  const [homeworkList, setHomeworkList] = useState(() => {
+    try {
+      const cached = localStorage.getItem("tutor_homework_cache");
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/homework")
+      .then((res) => {
+        if (active && res && Array.isArray(res.data)) {
+          setHomeworkList(res.data);
+          localStorage.setItem("tutor_homework_cache", JSON.stringify(res.data));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const { homeworkCount, homeworkDueToday } = useMemo(() => {
+    const list = Array.isArray(homeworkList) ? homeworkList : [];
+    const dueToday = list.filter((hw) => {
+      if (!hw?.dueDate) return false;
+      const d = new Date(hw.dueDate);
+      return !isNaN(d.getTime()) && toLocalDateStr(d) === todayStr;
+    }).length;
+    return { homeworkCount: list.length, homeworkDueToday: dueToday };
+  }, [homeworkList, todayStr]);
   const getComparableDate = (cls) => {
     const d = new Date(cls.date);
     if (isNaN(d.getTime())) return new Date(0);
@@ -388,26 +423,30 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Attendance Card */}
+          {/* Homework Card */}
           <div
-            onClick={() => navigate("/attendance")}
+            onClick={() => navigate("/homework")}
             className="bg-white dark:bg-[#131722] hover:bg-zinc-50 dark:hover:bg-[#181d2b] active:scale-95 transition-all rounded-2xl p-3 border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm cursor-pointer flex flex-col justify-between"
           >
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 rounded-xl bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-500 flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="w-4.5 h-4.5" />
+                <BookOpen className="w-4.5 h-4.5" />
               </div>
               <span className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white leading-none">
-                {attendanceRate}%
+                {homeworkCount}
               </span>
             </div>
             <div className="mt-2">
               <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                {t("attendance")}
+                Homework
               </p>
               <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5 mt-0.5 truncate">
                 <TrendingUp className="w-3 h-3 inline flex-shrink-0" />{" "}
-                {attendanceRate}% {t("avg")}
+                {homeworkDueToday > 0
+                  ? `${homeworkDueToday} due today`
+                  : homeworkCount > 0
+                    ? `${homeworkCount} assigned`
+                    : "Tap to add"}
               </p>
             </div>
           </div>
