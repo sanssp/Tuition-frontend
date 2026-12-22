@@ -9,10 +9,10 @@
 
 @layer base {
   :root {
-    --surface-base: #f9fafb;
+    --surface-base: #f2f4f9;
     --surface-card: #ffffff;
-    --surface-elevated: #f4f4f5;
-    --border-subtle: rgba(228, 228, 231, 0.85);
+    --surface-elevated: #f6f8fc;
+    --border-subtle: rgba(15, 23, 42, 0.085);
   }
   html {
     color-scheme: light;
@@ -27,7 +27,7 @@
     --border-subtle: rgba(255, 255, 255, 0.08);
   }
   body {
-    @apply bg-gray-50 dark:bg-[#030303] text-zinc-700 dark:text-zinc-300 antialiased selection:bg-red-500/30 selection:text-white min-h-screen relative overflow-x-hidden;
+    @apply bg-[#f2f4f9] dark:bg-[#030303] text-zinc-800 dark:text-zinc-300 antialiased selection:bg-red-500/25 selection:text-red-900 dark:selection:text-white min-h-screen relative overflow-x-hidden;
     overscroll-behavior-y: none;
   }
   button, a, [role="button"] {
@@ -50,6 +50,7 @@
   .surface-card {
     background: var(--surface-card);
     border: 1px solid var(--border-subtle);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.12);
   }
   .dark .surface-card {
     border-top-color: rgba(255, 255, 255, 0.12);
@@ -85,12 +86,41 @@
   }
 }
 
-/* Slightly boost muted micro-label readability in both dark & light modes */
+/* Boost muted micro-label readability safely on light surfaces without darkening dark hero cards */
 .dark .text-zinc-500 {
   color: rgb(161 161 170 / 0.92);
 }
-html:not(.dark) .text-zinc-400 {
-  color: rgb(113 113 122 / 0.92);
+html:not(.dark) .surface-card .text-zinc-400,
+html:not(.dark) .surface-elevated .text-zinc-400,
+html:not(.dark) .bg-white .text-zinc-400 {
+  color: rgb(82 82 91);
+}
+html:not(.dark) .surface-card .text-zinc-500,
+html:not(.dark) .surface-elevated .text-zinc-500,
+html:not(.dark) .bg-white .text-zinc-500 {
+  color: rgb(63 63 70);
+}
+/* Keep dark-surface hero cards & buttons crisp in Light Mode */
+html:not(.dark) .text-white .text-zinc-300 {
+  color: rgb(228 228 231);
+}
+html:not(.dark) .text-white .text-zinc-400 {
+  color: rgb(212 212 216);
+}
+/* Crisp light-mode card depth & input contrast */
+html:not(.dark) input,
+html:not(.dark) select,
+html:not(.dark) textarea {
+  color: #09090b;
+}
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #71717a;
+}
+/* Crisp light-mode shadow on standard rounded white cards */
+html:not(.dark) .bg-white.rounded-2xl,
+html:not(.dark) .bg-white.rounded-3xl {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.1);
 }
 
 /* Minimum readable size floor for micro badges on mobile */
@@ -100,7 +130,34 @@ html:not(.dark) .text-zinc-400 {
   }
 }
 
-/* Subtle ambient background glow only for dark mode */
+/* Subtle ambient background glow for light mode (crisp soft rose + slate-indigo) */
+html:not(.dark) body::before {
+  content: '';
+  position: fixed;
+  top: -18%;
+  left: -12%;
+  width: 55vw;
+  height: 55vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.09) 0%, rgba(244, 63, 94, 0) 68%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+html:not(.dark) body::after {
+  content: '';
+  position: fixed;
+  bottom: -18%;
+  right: -12%;
+  width: 60vw;
+  height: 60vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.07) 0%, rgba(99, 102, 241, 0) 68%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Subtle ambient background glow for dark mode */
 .dark body::before {
   content: '';
   position: fixed;

@@ -338,7 +338,7 @@ export default function StudentDashboard() {
                   data.student?.batch?.name ||
                   "Batch Session"}
               </h2>
-              <p className="text-xs text-zinc-400 font-medium">
+              <p className="text-xs text-zinc-300 font-medium">
                 {todaysClass.topic || "Regular Session"}
               </p>
             </div>

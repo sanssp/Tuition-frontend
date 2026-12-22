@@ -122,13 +122,13 @@ export function StudentLayout() {
   return (
     <>
       <NotificationPermissionPrompt role="student" />
-      <div className="fixed inset-0 bg-gray-50/80 dark:bg-[#030303]/80 backdrop-blur-2xl -z-10 pointer-events-none" />
+      <div className="fixed inset-0 bg-[#f2f4f9]/78 dark:bg-[#030303]/80 backdrop-blur-2xl -z-10 pointer-events-none" />
       <div className="min-h-screen flex">
         
         {/* ========================================================================= */}
         {/* DESKTOP SIDEBAR */}
         {/* ========================================================================= */}
-        <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white/60 dark:bg-[#0c0f17]/90 backdrop-blur-2xl border-r border-zinc-200/80 dark:border-zinc-800/80">
+        <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white/85 dark:bg-[#0c0f17]/90 backdrop-blur-2xl border-r border-slate-900/[0.07] dark:border-zinc-800/80 shadow-[4px_0_24px_-12px_rgba(15,23,42,0.08)] dark:shadow-none">
           <div className="flex-1 flex flex-col min-h-0">
             
             {/* Desktop Brand / Tuition Selector */}

@@ -181,10 +181,10 @@ export function DashboardLayout() {
           </div>
         </div>
       )}
-      <div className="fixed inset-0 bg-gray-50/80 dark:bg-[#030303]/80 backdrop-blur-2xl -z-10 pointer-events-none" />
+      <div className="fixed inset-0 bg-[#f2f4f9]/78 dark:bg-[#030303]/80 backdrop-blur-2xl -z-10 pointer-events-none" />
       <div className="min-h-screen flex">
         {/* Sidebar - Desktop */}
-        <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white/40 dark:bg-zinc-900/40 backdrop-blur-xl border-r border-black/5 dark:border-white/5">
+        <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white/85 dark:bg-zinc-900/40 backdrop-blur-xl border-r border-slate-900/[0.07] dark:border-white/5 shadow-[4px_0_24px_-12px_rgba(15,23,42,0.08)] dark:shadow-none">
           <div className="flex-1 flex flex-col min-h-0">
             <div className="flex items-center h-16 flex-shrink-0 px-6 border-b border-black/5 dark:border-white/5">
               <span
