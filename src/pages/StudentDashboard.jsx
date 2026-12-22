@@ -204,36 +204,104 @@ export default function StudentDashboard() {
       </div>
 
       {/* 2. Sleek "Today's Class" Native App Widget */}
-      {todaysClass && (
-        <section className="bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-950 dark:from-zinc-950 dark:to-zinc-900 text-white rounded-2xl p-4 sm:p-5 border-l-4 border-l-red-500 border-zinc-800/80 shadow-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 bg-red-600 text-white rounded-md text-[10px] font-black uppercase tracking-wider">
-                TODAY'S CLASS
-              </span>
-              <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1">
-                <Clock size={12} className="text-amber-400" />{" "}
-                {todaysClass.time}
+      {todaysClass && (() => {
+        const rawStatus = String(todaysClass.status || "").trim().toLowerCase();
+        const isCancelled = rawStatus === "cancelled" || rawStatus === "canceled";
+        const isRescheduled = rawStatus === "rescheduled";
+        const isCompleted = rawStatus === "completed" || rawStatus === "done";
+        let countdownLabel = null;
+        let isLive = false;
+        if (!isCancelled && !isCompleted && todaysClass.time) {
+          const m = String(todaysClass.time).match(/(\d+):(\d+)\s*(AM|PM)?/i);
+          if (m) {
+            let h = parseInt(m[1], 10);
+            const min = parseInt(m[2], 10);
+            const ampm = m[3]?.toUpperCase();
+            if (ampm === "PM" && h < 12) h += 12;
+            if (ampm === "AM" && h === 12) h = 0;
+            const start = new Date();
+            start.setHours(h, min, 0, 0);
+            const diffMin = Math.round((start.getTime() - Date.now()) / 60000);
+            if (diffMin >= -60 && diffMin <= 0) {
+              countdownLabel = "Live Now";
+              isLive = true;
+            } else if (diffMin > 0 && diffMin < 60) {
+              countdownLabel = `In ${diffMin}m`;
+            } else if (diffMin >= 60 && diffMin < 1440) {
+              const hrs = Math.floor(diffMin / 60);
+              const rem = diffMin % 60;
+              countdownLabel = rem > 0 ? `In ${hrs}h ${rem}m` : `In ${hrs}h`;
+            }
+          }
+        }
+        return (
+          <section
+            className={`bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-950 dark:from-zinc-950 dark:to-zinc-900 text-white rounded-2xl p-4 sm:p-5 border-l-4 ${
+              isCancelled
+                ? "border-l-zinc-500 opacity-80"
+                : isRescheduled
+                  ? "border-l-amber-500"
+                  : isCompleted
+                    ? "border-l-emerald-500"
+                    : "border-l-red-500"
+            } border-zinc-800/80 shadow-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
+          >
+            <div className="space-y-1">
+              <div className="flex items-center flex-wrap gap-2">
+                <span
+                  className={`px-2.5 py-0.5 text-white rounded-md text-[10px] font-black uppercase tracking-wider ${
+                    isCancelled
+                      ? "bg-zinc-600"
+                      : isRescheduled
+                        ? "bg-amber-600"
+                        : isCompleted
+                          ? "bg-emerald-600"
+                          : "bg-red-600"
+                  }`}
+                >
+                  {isCancelled
+                    ? "CANCELLED"
+                    : isRescheduled
+                      ? "RESCHEDULED"
+                      : isCompleted
+                        ? "COMPLETED"
+                        : "TODAY'S CLASS"}
+                </span>
+                <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1">
+                  <Clock size={12} className="text-amber-400" />{" "}
+                  {todaysClass.time}
+                </span>
+                {countdownLabel && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      isLive
+                        ? "bg-emerald-500/20 text-emerald-300 animate-pulse"
+                        : "bg-amber-500/20 text-amber-300"
+                    }`}
+                  >
+                    {countdownLabel}
+                  </span>
+                )}
+              </div>
+              <h2 className={`text-base sm:text-lg font-black tracking-tight text-white ${isCancelled ? "line-through opacity-75" : ""}`}>
+                {todaysClass.subject ||
+                  data.student?.batch?.name ||
+                  "Batch Session"}
+              </h2>
+              <p className="text-xs text-zinc-400 font-medium">
+                {todaysClass.topic || "Regular Session"}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs bg-zinc-800/80 px-3 py-2 rounded-xl border border-zinc-700/60 self-start sm:self-auto">
+              <MapPin size={14} className="text-red-400 flex-shrink-0" />
+              <span className="font-bold text-zinc-200">
+                {todaysClass.room || "Main Room"}
               </span>
             </div>
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-white">
-              {todaysClass.subject ||
-                data.student?.batch?.name ||
-                "Batch Session"}
-            </h2>
-            <p className="text-xs text-zinc-400 font-medium">
-              {todaysClass.topic || "Regular Session"}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs bg-zinc-800/80 px-3 py-2 rounded-xl border border-zinc-700/60 self-start sm:self-auto">
-            <MapPin size={14} className="text-red-400 flex-shrink-0" />
-            <span className="font-bold text-zinc-200">
-              {todaysClass.room || "Main Room"}
-            </span>
-          </div>
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
       {/* 3. 1-Tap Mobile Quick Action Buttons (Horizontal Chips) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">

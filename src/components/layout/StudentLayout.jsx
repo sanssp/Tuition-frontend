@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "../ui/Avatar";
 import { LanguageSwitcher } from "../common/LanguageSwitcher";
+import { NotificationPermissionPrompt } from "../common/NotificationPermissionPrompt";
 import { useTheme } from "../../context/ThemeContext";
 import { requestForToken, onMessageListener } from "../../firebase";
 import { studentApi } from "../../lib/api";
@@ -120,6 +121,7 @@ export function StudentLayout() {
 
   return (
     <>
+      <NotificationPermissionPrompt role="student" />
       <div className="fixed inset-0 bg-gray-50/80 dark:bg-[#030303]/80 backdrop-blur-2xl -z-10 pointer-events-none" />
       <div className="min-h-screen flex">
         

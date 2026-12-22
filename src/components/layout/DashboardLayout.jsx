@@ -29,7 +29,8 @@ import { useTheme } from "../../context/ThemeContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { LanguageSwitcher } from "../common/LanguageSwitcher";
 import { Sun, Moon } from "lucide-react";
-import { requestForToken, onMessageListener } from "../../firebase";
+import { requestForToken, subscribeToMessages } from "../../firebase";
+import { NotificationPermissionPrompt } from "../common/NotificationPermissionPrompt";
 import api from "../../lib/api";
 import { useData } from "../../context/DataContext";
 
@@ -87,12 +88,11 @@ export function DashboardLayout() {
     };
     initFCM();
 
-    onMessageListener().then(payload => {
+    const unsubscribe = subscribeToMessages((payload) => {
       console.log('Received foreground message:', payload);
-      const title = payload?.notification?.title || 'New Notification';
-      const body = payload?.notification?.body || '';
+      const title = payload?.notification?.title || payload?.data?.title || 'New Notification';
+      const body = payload?.notification?.body || payload?.data?.body || '';
       setPushToast({ title, body });
-      // Add it to our realNotifications context so the UI updates
       if (setRealNotifications) {
         setRealNotifications(prev => [{
           _id: Date.now().toString(),
@@ -102,7 +102,11 @@ export function DashboardLayout() {
           isRead: false
         }, ...(prev || [])]);
       }
-    }).catch(err => console.log('failed: ', err));
+    });
+
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
   }, []);
 
   React.useEffect(() => {
@@ -137,6 +141,7 @@ export function DashboardLayout() {
 
   return (
     <>
+      <NotificationPermissionPrompt role="tutor" />
       {pushToast && (
         <div
           className="fixed top-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-[100] animate-in fade-in slide-in-from-top-3 duration-200"

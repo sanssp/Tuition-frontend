@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from "react";
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from "react";
 import { CheckCircle2, AlertTriangle, XCircle, Info, X, Trash2 } from "lucide-react";
 
 const FeedbackContext = createContext(null);
@@ -61,6 +61,15 @@ export function FeedbackProvider({ children }) {
       confirmResolverRef.current = null;
     }
   }, []);
+
+  useEffect(() => {
+    if (!confirmState) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") handleConfirmClose(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [confirmState, handleConfirmClose]);
 
   const toastStyles = {
     success: {

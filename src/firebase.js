@@ -13,29 +13,73 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const analytics = typeof window !== 'undefined' ? getAnalytics(app) : null;
-const messaging = typeof window !== 'undefined' ? getMessaging(app) : null;
+const analytics = typeof window !== "undefined" ? getAnalytics(app) : null;
 
-export const requestForToken = async () => {
+let messaging = null;
+try {
+  if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+    messaging = getMessaging(app);
+  }
+} catch (err) {
+  console.warn("Firebase Messaging not supported in this browser:", err);
+}
+
+export const getNotificationPermission = () => {
+  if (typeof window === "undefined" || !("Notification" in window)) {
+    return "unsupported";
+  }
+  return Notification.permission;
+};
+
+export const requestForToken = async ({ askPermission = false } = {}) => {
   try {
-    const currentToken = await getToken(messaging, { 
-      // VAPID key is optional if setup correctly, but good to have. We'll leave it empty for default handling.
-    });
-    if (currentToken) {
-      console.log('FCM Token:', currentToken);
-      return currentToken;
-    } else {
-      console.log('No registration token available. Request permission to generate one.');
+    if (!messaging || typeof window === "undefined" || !("Notification" in window)) {
       return null;
     }
+
+    let permission = Notification.permission;
+    if (permission === "default" && askPermission) {
+      permission = await Notification.requestPermission();
+    }
+    if (permission !== "granted") {
+      return null;
+    }
+
+    // Explicitly register our Firebase service worker for reliable mobile PWA delivery
+    let serviceWorkerRegistration;
+    if ("serviceWorker" in navigator) {
+      serviceWorkerRegistration = await navigator.serviceWorker.register(
+        "/firebase-messaging-sw.js"
+      );
+    }
+
+    const vapidKey =
+      import.meta.env.VITE_FIREBASE_VAPID_KEY ||
+      "BBAelUeIDSC1EU-sbPvTVn0gr87K5VJNyxHQzI5x9hiSKMEI-4fzF5_cWBQzb6OeZJ41HwNTm2VQI7qgx9yGNg0";
+    const tokenOptions = {
+      ...(vapidKey ? { vapidKey } : {}),
+      ...(serviceWorkerRegistration ? { serviceWorkerRegistration } : {}),
+    };
+
+    const currentToken = await getToken(messaging, tokenOptions);
+    if (currentToken) {
+      return currentToken;
+    }
+    return null;
   } catch (err) {
-    console.log('An error occurred while retrieving token. ', err);
+    console.log("An error occurred while retrieving FCM token:", err);
     return null;
   }
 };
 
+export const subscribeToMessages = (callback) => {
+  if (!messaging) return () => {};
+  return onMessage(messaging, callback);
+};
+
 export const onMessageListener = () =>
   new Promise((resolve) => {
+    if (!messaging) return;
     onMessage(messaging, (payload) => {
       resolve(payload);
     });

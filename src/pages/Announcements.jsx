@@ -8,9 +8,12 @@ import { Megaphone, Plus, Search, Users, X, Send } from 'lucide-react';
 import api from '../lib/api';
 import { format } from 'date-fns';
 import { AnnouncementsSkeleton } from '../components/ui/Skeleton';
+import { useFeedback } from '../context/FeedbackContext';
+import { formatRelativeTime } from '../lib/utils';
 
 export default function Announcements() {
   const { batches, students, notifications: announcements, refreshData, isLoading } = useData();
+  const { toast } = useFeedback();
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,8 +55,10 @@ export default function Announcements() {
       await api.post('/announcements', payload);
       await refreshData();
       setIsModalOpen(false);
+      toast.success('Announcement sent!');
     } catch (err) {
       console.error('Failed to create announcement:', err);
+      toast.error('Failed to send announcement.');
     } finally {
       setIsSubmitting(false);
     }
@@ -81,12 +86,12 @@ export default function Announcements() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-8">
+    <div className="space-y-5 max-w-5xl mx-auto pb-32">
       {/* Header */}
       <div className="hidden sm:flex sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-zinc-900 dark:text-white tracking-tight">Announcements</h1>
-          <p className="mt-1 text-sm text-zinc-400 dark:text-zinc-500 dark:text-zinc-400">Broadcast messages to students, parents, or specific batches.</p>
+          <h1 className="text-3xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight">Announcements</h1>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Broadcast messages to students, parents, or specific batches.</p>
         </div>
         <Button onClick={handleOpenModal} className="flex items-center">
           <Plus className="w-4 h-4 mr-2" />
@@ -121,68 +126,73 @@ export default function Announcements() {
 
       <div className="space-y-4">
         {filteredAnnouncements.length === 0 ? (
-          <Card className="bg-white/40 dark:bg-zinc-900/40 border-dashed border-black/10 dark:border-white/10">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <div className="w-12 h-12 rounded-full bg-indigo-500/10 flex items-center justify-center mb-4">
-                <Megaphone className="w-6 h-6 text-indigo-400" />
-              </div>
-              <h3 className="text-lg font-medium text-zinc-900 dark:text-white mb-2">No announcements found</h3>
-              <p className="text-sm text-zinc-400 dark:text-zinc-500 dark:text-zinc-400 text-center max-w-md mb-6">
-                Keep everyone in the loop! Send your first announcement to students or parents.
-              </p>
-              <Button onClick={handleOpenModal} variant="outline">Create Announcement</Button>
-            </CardContent>
-          </Card>
+          <div className="surface-card rounded-3xl border-dashed py-12 px-6 flex flex-col items-center justify-center text-center">
+            <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-3.5">
+              <Megaphone className="w-6.5 h-6.5 text-red-500 dark:text-rose-400" />
+            </div>
+            <h3 className="text-base font-heading font-extrabold text-zinc-900 dark:text-white mb-1">No announcements found</h3>
+            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mb-5">
+              Keep everyone in the loop! Send your first announcement to students or parents.
+            </p>
+            <Button onClick={handleOpenModal} className="bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold">Create Announcement</Button>
+          </div>
         ) : (
           filteredAnnouncements.map((announcement) => (
-            <Card key={announcement._id || announcement.id} className="hover:border-black/10 dark:border-white/10 transition-colors">
-              <CardContent className="p-5 sm:p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start space-x-4">
-                    <div className="hidden sm:flex mt-1 w-10 h-10 rounded-full bg-indigo-500/10 items-center justify-center shrink-0">
-                      <Megaphone className="w-5 h-5 text-indigo-400" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-zinc-900 dark:text-white">{announcement.title}</h3>
-                      <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-2 leading-relaxed whitespace-pre-wrap">{announcement.message}</p>
-                      
-                      <div className="flex flex-wrap items-center gap-3 mt-4">
-                        <Badge variant="secondary" className="flex items-center bg-gray-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                          <Users className="w-3 h-3 mr-1" />
-                          {getTargetName(announcement)}
-                        </Badge>
-                        <span className="text-xs text-zinc-400 dark:text-zinc-500">•</span>
-                        <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500 dark:text-zinc-400">To: {getAudienceName(announcement)}</span>
-                      </div>
+            <div
+              key={announcement._id || announcement.id}
+              className="surface-card rounded-3xl p-4 sm:p-5 shadow-sm hover:border-red-500/25 transition-colors"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                  <div className="flex mt-0.5 w-10 h-10 rounded-2xl bg-red-500/10 border border-red-500/20 items-center justify-center shrink-0">
+                    <Megaphone className="w-4.5 h-4.5 text-red-500 dark:text-rose-400" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-heading font-extrabold text-zinc-900 dark:text-white leading-snug">{announcement.title}</h3>
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 mt-1.5 leading-relaxed whitespace-pre-wrap">{announcement.message}</p>
+
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      <Badge variant="secondary" className="flex items-center bg-zinc-100 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-white/[0.08]">
+                        <Users className="w-3 h-3 mr-1 text-red-500" />
+                        {getTargetName(announcement)}
+                      </Badge>
+                      <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                        To: {getAudienceName(announcement)}
+                      </span>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-4 hidden sm:block">
-                    <p className="text-sm font-medium text-zinc-900 dark:text-white">{format(new Date(announcement.createdAt || new Date()), 'MMM dd, yyyy')}</p>
-                    <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{format(new Date(announcement.createdAt || new Date()), 'hh:mm a')}</p>
-                  </div>
                 </div>
-                {/* Mobile Date Display */}
-                <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5 flex items-center justify-between sm:hidden">
-                  <span className="text-xs text-zinc-400 dark:text-zinc-500">{format(new Date(announcement.createdAt || new Date()), 'MMM dd, yyyy')}</span>
-                  <span className="text-xs text-zinc-400 dark:text-zinc-500">{format(new Date(announcement.createdAt || new Date()), 'hh:mm a')}</span>
+                <div className="text-right shrink-0 ml-2">
+                  <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                    {formatRelativeTime(announcement.createdAt || new Date())}
+                  </p>
+                  <p className="hidden sm:block text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
+                    {format(new Date(announcement.createdAt || new Date()), 'hh:mm a')}
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           ))
         )}
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsModalOpen(false)}></div>
-          <div className="relative bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between p-6 border-b border-black/5 dark:border-white/5 shrink-0">
-              <h2 className="text-xl font-bold text-zinc-900 dark:text-white flex items-center">
-                <Send className="w-5 h-5 mr-2 text-indigo-400" />
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150" onClick={() => setIsModalOpen(false)}></div>
+          <div
+            className="relative bg-white dark:bg-[#121622] border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90vh] animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          >
+            <div className="sm:hidden flex justify-center pt-2.5">
+              <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+            </div>
+            <div className="flex items-center justify-between p-5 sm:p-6 pb-4 border-b border-zinc-100 dark:border-white/[0.07] shrink-0">
+              <h2 className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
+                <Send className="w-4.5 h-4.5 text-red-500" />
                 Send Announcement
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-zinc-400 dark:text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:text-white transition-colors">
-                <X className="w-5 h-5" />
+              <button onClick={() => setIsModalOpen(false)} className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center transition-colors">
+                <X className="w-4 h-4" />
               </button>
             </div>
             
@@ -281,7 +291,7 @@ export default function Announcements() {
             
             <div className="p-6 border-t border-black/5 dark:border-white/5 flex justify-end space-x-3 bg-white/50 dark:bg-zinc-900/50 shrink-0 rounded-b-2xl">
               <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-              <Button type="submit" form="announcement-form" className="bg-indigo-600 hover:bg-indigo-700 text-white border-0" disabled={isSubmitting}>
+              <Button type="submit" form="announcement-form" className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white border-0 shadow-lg shadow-red-600/20 font-bold" disabled={isSubmitting}>
                 {isSubmitting ? 'Sending...' : 'Send Announcement'}
               </Button>
             </div>
