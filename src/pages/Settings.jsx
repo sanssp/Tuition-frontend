@@ -159,14 +159,9 @@ export default function Settings() {
             <ArrowLeft className="w-4.5 h-4.5 stroke-[2.2]" />
           </button>
           <div className="min-w-0 truncate">
-            <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-red-600 dark:text-red-400 leading-none mb-1">
-                Account
-              </p>
-              <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-tight truncate">
-                Profile & Settings
-              </h1>
-            </div>
+            <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-tight truncate">
+              Profile & Settings
+            </h1>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-none mt-0.5 truncate">
               Manage your account and preferences
             </p>
@@ -179,45 +174,55 @@ export default function Settings() {
       {/* ========================================================================= */}
       {/* 2. TEACHER PROFILE HERO CARD (App-Style Glass Container) */}
       {/* ========================================================================= */}
-      <section aria-label="Tutor profile" className="relative overflow-hidden bg-gradient-to-br from-white via-white to-rose-50/70 dark:from-[#141824] dark:via-[#101420] dark:to-[#150e16] rounded-[28px] p-4 sm:p-5 border border-zinc-200/90 dark:border-white/[0.08] shadow-sm shadow-zinc-900/5 dark:shadow-black/25 space-y-4">
+      <section aria-label="Tutor profile" className="relative overflow-hidden bg-gradient-to-br from-white via-white to-rose-50/70 dark:from-[#141824] dark:via-[#101420] dark:to-[#150e16] rounded-[26px] p-4 sm:p-5 border border-zinc-200/90 dark:border-white/[0.08] shadow-sm shadow-zinc-900/5 dark:shadow-black/25 space-y-4">
         
         {/* Subtle Ambient Red Glow in Background */}
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-red-500/10 dark:bg-red-600/10 blur-3xl pointer-events-none" />
 
         {/* Top Profile Details Row */}
-        <div className="flex items-center gap-3.5 sm:gap-4 relative z-10">
+        <div className="flex items-start gap-3.5 sm:gap-4 relative z-10">
           
           {/* Glowing Circular Avatar with Verified Badge */}
           <div className="relative flex-shrink-0">
-            <div className="w-[68px] h-[68px] rounded-full p-[2.5px] bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 shadow-[0_8px_24px_rgba(239,68,68,0.22)] flex items-center justify-center">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-[2.5px] bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 shadow-[0_8px_24px_rgba(239,68,68,0.18)] flex items-center justify-center">
               <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center font-heading font-extrabold text-white text-xl tracking-tight shadow-inner">
                 {getInitials(currentUser.name)}
               </div>
             </div>
             {/* Online Status Dot */}
-            <span className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-[#101420] shadow-sm flex items-center justify-center">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+            <span aria-hidden="true" className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-[#101420] shadow-sm flex items-center justify-center">
+              <span className="w-1.5 h-1.5 rounded-full bg-white" />
             </span>
           </div>
 
           {/* Teacher Information */}
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white capitalize tracking-tight truncate">
+            <div className="flex items-start gap-1.5">
+              <h2 className="min-w-0 flex-1 text-base sm:text-lg font-heading font-bold text-zinc-900 dark:text-white tracking-tight leading-tight break-words">
                 {currentUser.name || 'Sanjit'}
               </h2>
-              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20 whitespace-nowrap">
+              <button
+                type="button"
+                onClick={handleOpenEditModal}
+                className="inline-flex h-7 flex-shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white/80 px-2 text-[10px] font-semibold text-zinc-600 transition-all hover:border-red-500/30 hover:bg-red-50 hover:text-red-600 active:scale-95 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+              >
+                <Edit2 className="w-3 h-3" />
+                <span>Edit</span>
+              </button>
+            </div>
+            <div className="mt-1.5">
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-500/20 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 Active Teacher
               </span>
             </div>
 
-            <div className="flex flex-col gap-1 mt-1.5 min-w-0">
-              <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 min-w-0">
+            <div className="flex flex-col gap-1.5 mt-2.5 min-w-0">
+              <div className="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 min-w-0">
                 <Building2 className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
                 <span className="truncate">{currentUser.tuitionName || 'Setupclass Tuition Hub'}</span>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 min-w-0">
+              <div className="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 min-w-0">
                 <Mail className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
                 <span className="truncate">{currentUser.email || 'sanjitpal1234@gmail.com'}</span>
               </div>
@@ -226,50 +231,34 @@ export default function Settings() {
 
         </div>
 
-        {/* Edit Profile Action Button */}
-        <button
-          type="button"
-          onClick={handleOpenEditModal}
-          className="w-full py-2.5 px-4 rounded-2xl bg-red-600 hover:bg-red-700 dark:bg-red-500/10 dark:hover:bg-red-500/15 border border-red-600 dark:border-red-500/25 text-white dark:text-red-300 active:scale-[0.98] transition-all font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-red-600/15 relative z-10"
-        >
-          <Edit2 className="w-3.5 h-3.5" />
-          <span>Edit Profile</span>
-        </button>
-
-        {/* 2 Mini Stats Cards */}
-        <div className="grid grid-cols-2 gap-2.5 pt-1 relative z-10">
-          
-          {/* Card 1: Assigned Batches */}
-          <div className="bg-white/75 dark:bg-[#151a26]/90 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm hover:border-red-500/30 transition-all">
-            <div className="w-9 h-9 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0 border border-red-500/15">
-              <BookOpen className="w-4 h-4" />
+        <dl className="relative z-10 grid grid-cols-2 divide-x divide-zinc-200/80 border-t border-zinc-200/80 pt-3 dark:divide-zinc-800 dark:border-zinc-800">
+          <div className="flex min-w-0 items-center justify-center gap-2.5 px-2 py-1">
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+              <BookOpen className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-[9px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-[0.08em] block leading-tight">
-                ASSIGNED BATCHES
-              </span>
-              <span className="text-xl font-heading font-bold text-zinc-900 dark:text-white block mt-1 leading-none tabular-nums">
+              <dt className="text-[11px] leading-tight text-zinc-500 dark:text-zinc-400">
+                Assigned batches
+              </dt>
+              <dd className="mt-0.5 text-xl font-heading font-bold leading-none tabular-nums text-zinc-900 dark:text-white">
                 {batches.length}
-              </span>
+              </dd>
             </div>
           </div>
-
-          {/* Card 2: Active Students */}
-          <div className="bg-white/75 dark:bg-[#151a26]/90 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm hover:border-blue-500/30 transition-all">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-500/15">
-              <Users className="w-4 h-4" />
+          <div className="flex min-w-0 items-center justify-center gap-2.5 px-2 py-1">
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              <Users className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-[9px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-[0.08em] block leading-tight">
-                ACTIVE STUDENTS
-              </span>
-              <span className="text-xl font-heading font-bold text-zinc-900 dark:text-white block mt-1 leading-none tabular-nums">
+              <dt className="text-[11px] leading-tight text-zinc-500 dark:text-zinc-400">
+                Active students
+              </dt>
+              <dd className="mt-0.5 text-xl font-heading font-bold leading-none tabular-nums text-zinc-900 dark:text-white">
                 {activeStudentsCount}
-              </span>
+              </dd>
             </div>
           </div>
-
-        </div>
+        </dl>
 
       </section>
 
