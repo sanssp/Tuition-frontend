@@ -426,7 +426,9 @@ export default function OverdueStudents() {
               className="absolute inset-0 bg-black/60 backdrop-blur-sm"
               onClick={() => setBulkRemindOpen(false)}
             />
-            <div className="relative w-full sm:max-w-md bg-white dark:bg-[#121622] rounded-t-3xl sm:rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 space-y-4">
+            <div
+              className="relative w-full sm:max-w-md bg-white dark:bg-[#121622] rounded-t-3xl sm:rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:pb-5 space-y-4 sheet-spring"
+            >
               <div className="sm:hidden flex justify-center -mt-2 pb-1">
                 <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
               </div>
@@ -469,14 +471,14 @@ export default function OverdueStudents() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex items-center gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => {
                     if (isLast) setBulkRemindOpen(false);
                     else setBulkIndex((i) => i + 1);
                   }}
-                  className="px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold text-xs active:scale-95 transition-all cursor-pointer"
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-zinc-700 dark:text-zinc-300 font-bold text-sm hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   {isLast ? "Close" : "Skip"}
                 </button>
@@ -490,10 +492,10 @@ export default function OverdueStudents() {
                       else setBulkIndex((i) => i + 1);
                     }, 350);
                   }}
-                  className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition-all"
+                  className="h-[52px] flex-1 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-heading font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition-all"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>{isLast ? "Send & Finish" : "Send on WhatsApp →"}</span>
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{isLast ? "Send & Finish" : "Send on WhatsApp →"}</span>
                 </a>
               </div>
             </div>

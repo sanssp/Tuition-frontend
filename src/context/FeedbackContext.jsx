@@ -147,8 +147,7 @@ export function FeedbackProvider({ children }) {
             onClick={() => handleConfirmClose(false)}
           />
           <div
-            className="relative w-full sm:max-w-sm bg-white dark:bg-[#121622] rounded-t-3xl sm:rounded-2xl border-t sm:border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 space-y-4 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
-            style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))" }}
+            className="relative w-full sm:max-w-sm bg-white dark:bg-[#121622] rounded-t-3xl sm:rounded-2xl border-t sm:border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:pb-5 space-y-4 sheet-spring"
           >
             <div className="sm:hidden flex justify-center -mt-2 pb-1">
               <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
