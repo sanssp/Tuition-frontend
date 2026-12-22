@@ -19,6 +19,8 @@ import { Button } from "../components/ui/Button";
 import { CollectPaymentModal } from "../components/fees/CollectPaymentModal";
 import { useFeedback } from "../context/FeedbackContext";
 import { buildUpiLink, getTutorProfile, getTutorUpiId } from "../lib/upi";
+import { buildFeeReminderMessage, getSavedMessageLang } from "../lib/messageTemplates";
+import { MessageLanguagePicker } from "../components/common/MessageLanguagePicker";
 
 function getInitials(name) {
   if (!name) return "ST";
@@ -42,6 +44,8 @@ export default function OverdueStudents() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [bulkRemindOpen, setBulkRemindOpen] = useState(false);
   const [bulkIndex, setBulkIndex] = useState(0);
+  const [msgLang, setMsgLang] = useState(getSavedMessageLang);
+  const [customReminderText, setCustomReminderText] = useState("");
 
   // Filter overdue students
   const filteredOverdue = useMemo(() => {
@@ -99,11 +103,7 @@ export default function OverdueStudents() {
     }
   };
 
-  const getWhatsAppLink = (student, pendingAmount) => {
-    const rawPhone = student.parentPhone || student.phone;
-    if (!rawPhone) return "#";
-    const cleanPhone = rawPhone.replace(/\D/g, "");
-    const formattedPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+  const getFeeReminderBody = (student, pendingAmount, lang = msgLang) => {
     const tutor = getTutorProfile();
     const upiId = getTutorUpiId();
     const upiLink = upiId
@@ -114,14 +114,40 @@ export default function OverdueStudents() {
           note: `Fee for ${student.name}`,
         })
       : "";
-    const upiSection = upiLink
-      ? `\n\nPay instantly via UPI (${upiId}):\n${upiLink}`
-      : "";
-    const message = encodeURIComponent(
-      `Hello ${student.parentName || student.name}, this is a gentle reminder regarding the overdue tuition fee for ${student.name}. The pending balance is ₹${pendingAmount}. Kindly settle it at your earliest convenience.${upiSection}\n\nThank you!`
-    );
-    return `https://wa.me/${formattedPhone}?text=${message}`;
+    return buildFeeReminderMessage(lang, {
+      parentName: student.parentName || student.name,
+      studentName: student.name,
+      amount: pendingAmount,
+      upiId,
+      upiLink,
+      tuitionName: tutor.tuitionName || tutor.name || "Tuition",
+    });
   };
+
+  const getWhatsAppLink = (student, pendingAmount, overrideText) => {
+    const rawPhone = student.parentPhone || student.phone;
+    if (!rawPhone) return "#";
+    const cleanPhone = rawPhone.replace(/\D/g, "");
+    const formattedPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const message = overrideText ?? getFeeReminderBody(student, pendingAmount);
+    return `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;
+  };
+
+  React.useEffect(() => {
+    if (!bulkRemindOpen) return;
+    const remindList = filteredOverdue.filter((s) => s.parentPhone || s.phone);
+    if (remindList.length === 0) return;
+    const current = remindList[Math.min(bulkIndex, remindList.length - 1)];
+    const dueAmt = Math.abs(
+      current.feeStatus?.pendingAmount ||
+        current.feeStatus?.balance ||
+        current.monthlyFee ||
+        current.fees ||
+        0
+    );
+    setCustomReminderText(getFeeReminderBody(current, dueAmt, msgLang));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bulkRemindOpen, bulkIndex, msgLang, filteredOverdue]);
 
   return (
     <div className="min-h-screen pb-24 pt-1 px-3 sm:px-6 max-w-4xl mx-auto space-y-4 font-sans select-none">
@@ -432,7 +458,7 @@ export default function OverdueStudents() {
             current.fees ||
             0
         );
-        const waUrl = getWhatsAppLink(current, dueAmt);
+        const waUrl = getWhatsAppLink(current, dueAmt, customReminderText);
         const isLast = bulkIndex >= remindList.length - 1;
         return (
           <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
@@ -483,6 +509,19 @@ export default function OverdueStudents() {
                 <span className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-300">
                   {current.parentPhone || current.phone}
                 </span>
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
+                  Message Style
+                </span>
+                <MessageLanguagePicker value={msgLang} onChange={setMsgLang} compact />
+                <textarea
+                  rows={3}
+                  value={customReminderText}
+                  onChange={(e) => setCustomReminderText(e.target.value)}
+                  className="w-full rounded-2xl bg-zinc-50 dark:bg-[#0c0f18] border border-zinc-200 dark:border-zinc-800 px-3.5 py-2.5 text-xs text-zinc-900 dark:text-zinc-100 leading-relaxed focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 resize-none"
+                />
               </div>
 
               <div className="flex items-center gap-2.5 pt-1">

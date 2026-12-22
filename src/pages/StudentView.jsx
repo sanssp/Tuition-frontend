@@ -7,6 +7,8 @@ import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
+import { buildProgressReportMessage, getSavedMessageLang } from '../lib/messageTemplates';
+import { WhatsAppShareSheet } from '../components/common/WhatsAppShareSheet';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { StudentViewSkeleton } from '../components/ui/Skeleton';
 import { getStudentBillingCycle } from '../lib/feeCycles';
@@ -50,6 +52,7 @@ export default function StudentView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast, confirm } = useFeedback();
+  const [reportSheetOpen, setReportSheetOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const {
     students,
@@ -783,7 +786,6 @@ export default function StudentView() {
             const marked30 = present30 + absent30;
             const pct30 = marked30 > 0 ? Math.round((present30 / marked30) * 100) : (student?.attendance || 0);
             const rawPhone = String(student?.parentPhone || student?.phone || '').replace(/[^0-9]/g, '');
-            const waPhone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
             const tuitionName = (() => {
               try {
                 return JSON.parse(localStorage.getItem('tutorProfile') || '{}').tuitionName || 'our Tuition';
@@ -791,13 +793,23 @@ export default function StudentView() {
                 return 'our Tuition';
               }
             })();
-            const reportText = encodeURIComponent(
-              `Monthly Progress Report — ${tuitionName}\nStudent: ${student?.name || 'Student'}\nBatch: ${student?.batchName || 'General'}\nAttendance (Last 30 days): ${pct30}% (${present30} Present / ${absent30} Absent)\nFee Status: ${student?.feeStatus || 'Pending'}\nMonthly Fee: ₹${student?.monthlyFee || student?.fees || 0}`
-            );
-            const reportUrl = waPhone ? `https://wa.me/${waPhone}?text=${reportText}` : '';
+            const reportData = {
+              studentName: student?.name || 'Student',
+              batchName: student?.batchName || 'General',
+              monthLabel: 'Last 30 Days',
+              attendancePct: pct30,
+              presentDays: present30,
+              absentDays: absent30,
+              pendingAmount:
+                String(student?.feeStatus || '').toLowerCase() === 'paid'
+                  ? 0
+                  : Number(student?.monthlyFee || student?.fees || 0),
+              tuitionName,
+            };
 
             return (
-              <div className="surface-card rounded-[20px] p-4 shadow-sm space-y-3">
+              <>
+                <div className="surface-card rounded-[20px] p-4 shadow-sm space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <h3 className="text-xs font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight">
@@ -811,17 +823,14 @@ export default function StudentView() {
                       <span className="font-bold text-zinc-700 dark:text-zinc-200">{pct30}%</span>
                     </p>
                   </div>
-                  {reportUrl && (
-                    <a
-                      href={reportUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all whitespace-nowrap"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>Share Report</span>
-                    </a>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setReportSheetOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Share Report</span>
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-10 gap-1.5">
@@ -839,7 +848,16 @@ export default function StudentView() {
                     />
                   ))}
                 </div>
-              </div>
+                </div>
+                <WhatsAppShareSheet
+                  isOpen={reportSheetOpen}
+                  onClose={() => setReportSheetOpen(false)}
+                  title="Share Progress Report"
+                  subtitle={student?.name || 'Student'}
+                  phone={rawPhone}
+                  buildMessage={(lang) => buildProgressReportMessage(lang, reportData)}
+                />
+              </>
             );
           })()}
 

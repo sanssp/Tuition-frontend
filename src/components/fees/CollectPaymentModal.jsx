@@ -4,6 +4,8 @@ import { format, isValid } from 'date-fns';
 import { SwipeToConfirm } from '../ui/SwipeToConfirm';
 import { openFeeReceipt } from '../../lib/receipt';
 import { getTutorProfile, getTutorUpiId } from '../../lib/upi';
+import { buildFeeReceiptMessage } from '../../lib/messageTemplates';
+import { WhatsAppShareSheet } from '../common/WhatsAppShareSheet';
 
 function getInitials(name) {
   if (!name) return 'ST';
@@ -18,6 +20,7 @@ function getInitials(name) {
 
 export function CollectPaymentModal({ student, onConfirm, onSubmit, onClose, isSubmitting }) {
   const handlePayment = onConfirm || onSubmit;
+  const [receiptSheetOpen, setReceiptSheetOpen] = useState(false);
   const monthlyFee = Number(student?.monthlyFee || student?.fees || student?.feeStatus?.monthlyFee || student?.fee || 0);
   const remaining = Number(
     student?.remainingBalance ??
@@ -105,10 +108,7 @@ export function CollectPaymentModal({ student, onConfirm, onSubmit, onClose, isS
       return 'Tuition';
     }
   })();
-  const receiptText = encodeURIComponent(
-    `Hello! Payment received ✅\nStudent: ${student.name || 'Student'}\nAmount: ₹${parsedAmount.toLocaleString('en-IN')}\nMonth: ${selectedFeeMonth}\nMode: ${paymentMode.toUpperCase()}\nThank you — ${tuitionName}`
-  );
-  const whatsappReceiptUrl = whatsappPhone ? `https://wa.me/${whatsappPhone}?text=${receiptText}` : '';
+  const whatsappReceiptUrl = Boolean(whatsappPhone);
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center mb-14 sm:mb-0">
@@ -293,20 +293,36 @@ export function CollectPaymentModal({ student, onConfirm, onSubmit, onClose, isS
               </button>
             )}
             {whatsappReceiptUrl && parsedAmount > 0 && (
-              <a
-                href={whatsappReceiptUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-[52px] px-3.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all flex items-center justify-center gap-1.5 flex-shrink-0 font-bold text-xs"
-                title="Share Receipt on WhatsApp"
+              <button
+                type="button"
+                onClick={() => setReceiptSheetOpen(true)}
+                className="h-[52px] px-3.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all flex items-center justify-center gap-1.5 flex-shrink-0 font-bold text-xs cursor-pointer"
+                title="Preview & Share Receipt on WhatsApp"
               >
                 <MessageCircle className="w-4.5 h-4.5" />
                 <span className="hidden sm:inline">Receipt</span>
-              </a>
+              </button>
             )}
           </div>
         </form>
       </div>
+
+      <WhatsAppShareSheet
+        isOpen={receiptSheetOpen}
+        onClose={() => setReceiptSheetOpen(false)}
+        title="Share Fee Receipt"
+        subtitle={student.name || 'Student'}
+        phone={student.parentPhone || student.phone || ''}
+        buildMessage={(lang) =>
+          buildFeeReceiptMessage(lang, {
+            studentName: student.name || 'Student',
+            amount: parsedAmount,
+            month: selectedFeeMonth,
+            paymentMode,
+            tuitionName,
+          })
+        }
+      />
     </div>
   );
 }

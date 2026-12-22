@@ -29,6 +29,8 @@ import {
   X
 } from 'lucide-react';
 import { getTutorProfile } from '../lib/upi';
+import { buildAbsentMessage, getSavedMessageLang } from '../lib/messageTemplates';
+import { MessageLanguagePicker } from '../components/common/MessageLanguagePicker';
 import { cn } from '../lib/utils';
 import { format } from 'date-fns';
 import api from '../lib/api';
@@ -45,6 +47,8 @@ export default function Attendance() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [absentAlertOpen, setAbsentAlertOpen] = useState(false);
   const [absentAlertIdx, setAbsentAlertIdx] = useState(0);
+  const [msgLang, setMsgLang] = useState(getSavedMessageLang);
+  const [customAbsentText, setCustomAbsentText] = useState('');
 
   const unreadNotificationsCount = (realNotifications || []).filter(n => !n.isRead).length;
 
@@ -187,7 +191,7 @@ export default function Attendance() {
     [batchStudents, attendanceState]
   );
 
-  const getAbsentWhatsAppUrl = (student) => {
+  const getAbsentWhatsAppUrl = (student, overrideText) => {
     const rawPhone = student?.parentPhone || student?.phone || '';
     const digits = String(rawPhone).replace(/\D/g, '');
     if (!digits) return '#';
@@ -195,11 +199,35 @@ export default function Attendance() {
     const tutor = getTutorProfile();
     const batchName = batches.find((b) => b.id === selectedBatch)?.name || 'tuition';
     const dateLabel = format(currentDate, 'dd MMM yyyy');
-    const text = encodeURIComponent(
-      `Hello ${student.parentName || 'Parent'}, ${student.name} was marked absent for ${batchName} class today (${dateLabel}). Please let us know if everything is okay. — ${tutor.tuitionName || tutor.name || 'Tuition'}`
-    );
-    return `https://wa.me/${formatted}?text=${text}`;
+    const body =
+      overrideText ??
+      buildAbsentMessage(msgLang, {
+        parentName: student.parentName || 'Parent',
+        studentName: student.name,
+        batchName,
+        dateLabel,
+        tuitionName: tutor.tuitionName || tutor.name || 'Tuition',
+      });
+    return `https://wa.me/${formatted}?text=${encodeURIComponent(body)}`;
   };
+
+  useEffect(() => {
+    if (!absentAlertOpen || absentStudents.length === 0) return;
+    const safeIdx = Math.min(absentAlertIdx, absentStudents.length - 1);
+    const current = absentStudents[safeIdx];
+    const tutor = getTutorProfile();
+    const batchName = batches.find((b) => b.id === selectedBatch)?.name || 'tuition';
+    const dateLabel = format(currentDate, 'dd MMM yyyy');
+    setCustomAbsentText(
+      buildAbsentMessage(msgLang, {
+        parentName: current.parentName || 'Parent',
+        studentName: current.name,
+        batchName,
+        dateLabel,
+        tuitionName: tutor.tuitionName || tutor.name || 'Tuition',
+      })
+    );
+  }, [absentAlertOpen, absentAlertIdx, msgLang, absentStudents, batches, selectedBatch, currentDate]);
 
   const handlePrevDay = () => {
     const newDate = new Date(currentDate);
@@ -852,7 +880,7 @@ export default function Attendance() {
         const safeIdx = Math.min(absentAlertIdx, absentStudents.length - 1);
         const current = absentStudents[safeIdx];
         const isLast = safeIdx >= absentStudents.length - 1;
-        const waUrl = getAbsentWhatsAppUrl(current);
+        const waUrl = getAbsentWhatsAppUrl(current, customAbsentText);
         const hasPhone = waUrl !== '#';
         return (
           <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center">
@@ -901,6 +929,21 @@ export default function Attendance() {
                 <span className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-300">
                   {current.parentPhone || current.phone || 'No phone'}
                 </span>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Message Style
+                  </span>
+                </div>
+                <MessageLanguagePicker value={msgLang} onChange={setMsgLang} compact />
+                <textarea
+                  rows={3}
+                  value={customAbsentText}
+                  onChange={(e) => setCustomAbsentText(e.target.value)}
+                  className="w-full rounded-2xl bg-zinc-50 dark:bg-[#0c0f18] border border-zinc-200 dark:border-zinc-800 px-3.5 py-2.5 text-xs text-zinc-900 dark:text-zinc-100 leading-relaxed focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 resize-none"
+                />
               </div>
 
               <div className="flex items-center gap-2.5 pt-1">
