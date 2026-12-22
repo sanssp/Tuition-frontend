@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { X, Check, IndianRupee, MessageCircle } from 'lucide-react';
+import { X, Check, IndianRupee, MessageCircle, FileText } from 'lucide-react';
 import { format, isValid } from 'date-fns';
 import { SwipeToConfirm } from '../ui/SwipeToConfirm';
+import { openFeeReceipt } from '../../lib/receipt';
+import { getTutorProfile, getTutorUpiId } from '../../lib/upi';
 
 function getInitials(name) {
   if (!name) return 'ST';
@@ -264,6 +266,32 @@ export function CollectPaymentModal({ student, onConfirm, onSubmit, onClose, isS
               isLoading={isSubmitting}
               onConfirm={handleSubmit}
             />
+            {parsedAmount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const tutor = getTutorProfile();
+                  openFeeReceipt({
+                    tuitionName: tutor.tuitionName || tutor.name || 'Tuition Classes',
+                    tuitionPhone: tutor.phone || '',
+                    upiId: getTutorUpiId(),
+                    studentName: student.name || 'Student',
+                    batchName:
+                      (typeof student.batchId === 'object' ? student.batchId?.name : student.batchName) ||
+                      'General',
+                    month: selectedFeeMonth,
+                    amount: parsedAmount,
+                    paymentMode,
+                    note,
+                  });
+                }}
+                className="h-[52px] px-3 rounded-2xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-600 dark:text-rose-400 active:scale-95 transition-all flex items-center justify-center gap-1.5 flex-shrink-0 font-bold text-xs cursor-pointer"
+                title="Download / Print Branded PDF Receipt"
+              >
+                <FileText className="w-4 h-4" />
+                <span className="hidden sm:inline">PDF</span>
+              </button>
+            )}
             {whatsappReceiptUrl && parsedAmount > 0 && (
               <a
                 href={whatsappReceiptUrl}

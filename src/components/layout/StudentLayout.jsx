@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate, useSearchParams, useLocation } from "reac
 import {
   LayoutDashboard,
   LayoutGrid,
+  Home,
   Users,
   BookOpen,
   Calendar,
@@ -631,8 +632,8 @@ export function StudentLayout() {
                   {isActive && (
                     <span className="absolute top-0 w-6 h-0.5 bg-red-500 rounded-full shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
                   )}
-                  <LayoutGrid className={`w-4 h-4 ${isActive ? "text-red-500 stroke-[2.4]" : "stroke-[1.8]"}`} />
-                  <span className="text-[9.5px] leading-tight tracking-tight">Dashboard</span>
+                  <Home className={`w-4 h-4 ${isActive ? "text-red-500 stroke-[2.4]" : "stroke-[1.8]"}`} />
+                  <span className="text-[9.5px] leading-tight tracking-tight">Home</span>
                 </>
               )}
             </NavLink>

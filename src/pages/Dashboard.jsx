@@ -693,12 +693,18 @@ export default function Dashboard() {
                             </span>
                             {countdown && (
                               <span
-                                className={`ml-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold leading-none flex-shrink-0 tabular-nums ${
+                                className={`ml-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold leading-none flex-shrink-0 tabular-nums ${
                                   countdown.isLive
-                                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 animate-pulse"
+                                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25"
                                     : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                                 }`}
                               >
+                                {countdown.isLive && (
+                                  <span className="relative flex h-1.5 w-1.5">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                                  </span>
+                                )}
                                 {countdown.label}
                               </span>
                             )}

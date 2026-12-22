@@ -523,7 +523,7 @@ export default function Batches() {
           <div 
             className="bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md p-6 relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto"
             style={{
-              paddingBottom: 'calc(2.5rem + env(safe-area-inset-bottom, 0px))'
+              paddingBottom: 'calc(4rem + env(safe-area-inset-bottom, 0px))'
             }}
           >
             <div className="w-12 h-1.5 bg-gray-200 dark:bg-zinc-700 rounded-full mx-auto mb-6 sm:hidden" />

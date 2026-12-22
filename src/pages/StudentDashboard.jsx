@@ -323,12 +323,18 @@ export default function StudentDashboard() {
                 </span>
                 {countdownLabel && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${
                       isLive
-                        ? "bg-emerald-500/20 text-emerald-300 animate-pulse"
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
                         : "bg-amber-500/20 text-amber-300"
                     }`}
                   >
+                    {isLive && (
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                      </span>
+                    )}
                     {countdownLabel}
                   </span>
                 )}

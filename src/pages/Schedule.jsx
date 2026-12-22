@@ -307,7 +307,35 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
               const classGrade = batch?.class || '';
 
               const classDate = new Date(cls.date);
-              const isTodayDate = classDate.toISOString().split('T')[0] === todayStr;
+              const isTodayDate = toLocalDateStr(classDate) === todayStr;
+
+              const startDateTime = new Date(classDate);
+              if (cls.time) {
+                const match = String(cls.time).match(/(\d+):(\d+)\s*(AM|PM)?/i);
+                if (match) {
+                  let hours = parseInt(match[1], 10);
+                  const minutes = parseInt(match[2], 10);
+                  const mod = match[3] ? match[3].toUpperCase() : null;
+                  if (mod === 'PM' && hours < 12) hours += 12;
+                  if (mod === 'AM' && hours === 12) hours = 0;
+                  startDateTime.setHours(hours, minutes, 0, 0);
+                }
+              }
+              const durationMs = (Number(cls.duration) || 60) * 60 * 1000;
+              const nowMs = Date.now();
+              const rawStatus = String(cls.status || '').trim().toLowerCase();
+              const derivedStatus =
+                rawStatus === 'cancelled' || rawStatus === 'canceled'
+                  ? 'Cancelled'
+                  : rawStatus === 'rescheduled'
+                    ? 'Rescheduled'
+                    : rawStatus === 'completed' || rawStatus === 'done'
+                      ? 'Completed'
+                      : !Number.isNaN(startDateTime.getTime()) && nowMs > startDateTime.getTime() + durationMs
+                        ? 'Completed'
+                        : !Number.isNaN(startDateTime.getTime()) && nowMs >= startDateTime.getTime()
+                          ? 'Live Now'
+                          : 'Upcoming';
 
               return (
                 <div 
@@ -323,11 +351,11 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                     <div className="flex justify-between items-start gap-2 mb-2.5">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-base font-bold font-heading text-zinc-900 dark:text-white tracking-tight truncate">
+                          <h3 className={`text-base font-bold font-heading text-zinc-900 dark:text-white tracking-tight truncate ${derivedStatus === 'Cancelled' ? 'line-through opacity-70' : ''}`}>
                             {cls.subject}
                           </h3>
-                          {isTodayDate && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[10px] font-extrabold uppercase tracking-wider animate-pulse">
+                          {isTodayDate && derivedStatus !== 'Completed' && derivedStatus !== 'Cancelled' && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[10px] font-extrabold uppercase tracking-wider">
                               Today
                             </span>
                           )}
@@ -340,7 +368,26 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                               Tomorrow
                             </span>
                           )}
-                          {cls.status === 'Cancelled' && (
+                          {derivedStatus === 'Live Now' && (
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-[10px] font-extrabold uppercase tracking-wider">
+                              <span className="relative flex h-1.5 w-1.5">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                              </span>
+                              Live Now
+                            </span>
+                          )}
+                          {derivedStatus === 'Completed' && (
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold uppercase">
+                              Completed
+                            </span>
+                          )}
+                          {derivedStatus === 'Rescheduled' && (
+                            <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] font-bold uppercase">
+                              Rescheduled
+                            </span>
+                          )}
+                          {derivedStatus === 'Cancelled' && (
                             <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 text-[10px] font-bold uppercase">
                               Cancelled
                             </span>

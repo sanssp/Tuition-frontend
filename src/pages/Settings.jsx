@@ -78,7 +78,8 @@ export default function Settings() {
     name: currentUser.name || 'Sanjit',
     email: currentUser.email || 'sanjitpal1234@gmail.com',
     phone: currentUser.phone || '',
-    tuitionName: currentUser.tuitionName || 'Setupclass Tuition Hub'
+    tuitionName: currentUser.tuitionName || 'Setupclass Tuition Hub',
+    upiId: currentUser.upiId || ''
   });
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
@@ -98,7 +99,8 @@ export default function Settings() {
       name: currentUser.name || 'Sanjit',
       email: currentUser.email || 'sanjitpal1234@gmail.com',
       phone: currentUser.phone || '',
-      tuitionName: currentUser.tuitionName || 'Setupclass Tuition Hub'
+      tuitionName: currentUser.tuitionName || 'Setupclass Tuition Hub',
+      upiId: currentUser.upiId || ''
     });
     setIsEditModalOpen(true);
   };
@@ -612,7 +614,7 @@ export default function Settings() {
           <div 
             className="bg-white dark:bg-[#101420] border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-[32px] sm:rounded-2xl shadow-2xl w-full max-w-md p-6 relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 duration-200 max-h-[90vh] overflow-y-auto"
             style={{
-              paddingBottom: 'calc(2.5rem + env(safe-area-inset-bottom, 0px))'
+              paddingBottom: 'calc(4rem + env(safe-area-inset-bottom, 0px))'
             }}
           >
             <div className="w-12 h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full mx-auto mb-6 sm:hidden" />
@@ -669,6 +671,22 @@ export default function Settings() {
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                  UPI ID (for Fee Reminders)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. yourname@okaxis"
+                  value={editFormData.upiId || ''}
+                  onChange={e => setEditFormData({...editFormData, upiId: e.target.value})}
+                  className="w-full bg-zinc-50 dark:bg-[#0c0f18] border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                />
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
+                  Automatically included as a 1-tap Pay via UPI link in WhatsApp reminders & PDF receipts.
+                </p>
+              </div>
+
               <div className="pt-4 pb-2 sm:pb-0 flex items-center gap-2.5">
                 <button
                   type="button"
@@ -699,7 +717,7 @@ export default function Settings() {
           <div 
             className="bg-white dark:bg-[#101420] border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-[32px] sm:rounded-2xl shadow-2xl w-full max-w-sm p-6 relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 duration-200"
             style={{
-              paddingBottom: 'calc(2.5rem + env(safe-area-inset-bottom, 0px))'
+              paddingBottom: 'calc(4rem + env(safe-area-inset-bottom, 0px))'
             }}
           >
             {/* Top Sheet Handle */}

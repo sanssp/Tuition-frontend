@@ -154,19 +154,28 @@ export function SwipeToConfirm({
       {/* Draggable Thumb */}
       <button
         type="button"
+        disabled={disabled || isLoading}
         onMouseDown={(e) => handleStart(e.clientX)}
         onTouchStart={(e) => handleStart(e.touches[0].clientX)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            if (disabled || isLoading || confirmed) return;
+            setDragX(getMaxDrag());
+            triggerConfirm();
+          }
+        }}
         onClick={(e) => {
           e.preventDefault();
         }}
-        aria-label={label}
+        aria-label={`${label} (drag right or press Enter)`}
         style={{
           transform: `translateX(${dragX}px)`,
           transition: isDragging
             ? "none"
             : "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
-        className={`absolute left-1 top-1 w-11 h-11 rounded-xl bg-gradient-to-br text-white shadow-lg flex items-center justify-center cursor-grab active:cursor-grabbing z-20 ${styles.thumb}`}
+        className={`absolute left-1 top-1 w-11 h-11 rounded-xl bg-gradient-to-br text-white shadow-lg flex items-center justify-center cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-red-500 z-20 ${styles.thumb}`}
       >
         {confirmed || isLoading ? (
           <Check className="w-5 h-5 stroke-[2.8]" />

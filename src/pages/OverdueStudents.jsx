@@ -18,6 +18,7 @@ import {
 import { Button } from "../components/ui/Button";
 import { CollectPaymentModal } from "../components/fees/CollectPaymentModal";
 import { useFeedback } from "../context/FeedbackContext";
+import { buildUpiLink, getTutorProfile, getTutorUpiId } from "../lib/upi";
 
 function getInitials(name) {
   if (!name) return "ST";
@@ -103,8 +104,21 @@ export default function OverdueStudents() {
     if (!rawPhone) return "#";
     const cleanPhone = rawPhone.replace(/\D/g, "");
     const formattedPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const tutor = getTutorProfile();
+    const upiId = getTutorUpiId();
+    const upiLink = upiId
+      ? buildUpiLink({
+          upiId,
+          name: tutor.tuitionName || tutor.name || "Tuition",
+          amount: pendingAmount,
+          note: `Fee for ${student.name}`,
+        })
+      : "";
+    const upiSection = upiLink
+      ? `\n\nPay instantly via UPI (${upiId}):\n${upiLink}`
+      : "";
     const message = encodeURIComponent(
-      `Hello ${student.parentName || student.name}, this is a gentle reminder regarding the overdue tuition fee for ${student.name}. The pending balance is ₹${pendingAmount}. Kindly settle it at your earliest convenience. Thank you!`
+      `Hello ${student.parentName || student.name}, this is a gentle reminder regarding the overdue tuition fee for ${student.name}. The pending balance is ₹${pendingAmount}. Kindly settle it at your earliest convenience.${upiSection}\n\nThank you!`
     );
     return `https://wa.me/${formattedPhone}?text=${message}`;
   };

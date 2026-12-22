@@ -487,17 +487,31 @@ export default function Students() {
 
                   {/* Right: Spaced Actions (Call | Edit | Open Profile) */}
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    {student.phone && (
-                      <a
-                        href={`tel:${String(student.phone).replace(/[^0-9+]/g, "")}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center transition-all active:scale-90"
-                        title={`Call ${student.name}`}
-                        aria-label={`Call ${student.name}`}
-                      >
-                        <Phone className="w-4 h-4" />
-                      </a>
-                    )}
+                    {(student.phone || student.parentPhone) && (() => {
+                      const callNumber = String(student.phone || student.parentPhone).replace(/[^0-9+]/g, "");
+                      if (!callNumber) return null;
+                      return (
+                        <a
+                          href={`tel:${callNumber}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const telUrl = `tel:${callNumber}`;
+                            try {
+                              window.location.assign(telUrl);
+                            } catch {
+                              window.open(telUrl, "_self");
+                            }
+                            toast.info(`Dialing ${callNumber}...`);
+                          }}
+                          className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer"
+                          title={`Call ${student.name}`}
+                          aria-label={`Call ${student.name}`}
+                        >
+                          <Phone className="w-4 h-4" />
+                        </a>
+                      );
+                    })()}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -703,7 +717,7 @@ export default function Students() {
           <div
             className="bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md p-6 relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto"
             style={{
-              paddingBottom: "calc(2.5rem + env(safe-area-inset-bottom, 0px))",
+              paddingBottom: "calc(4rem + env(safe-area-inset-bottom, 0px))",
             }}
           >
             <div className="w-12 h-1.5 bg-gray-200 dark:bg-zinc-700 rounded-full mx-auto mb-6 sm:hidden" />

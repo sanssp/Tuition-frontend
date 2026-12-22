@@ -24,8 +24,11 @@ import {
   UserX, 
   UserCheck, 
   Percent, 
-  Save 
+  Save,
+  MessageCircle,
+  X
 } from 'lucide-react';
+import { getTutorProfile } from '../lib/upi';
 import { cn } from '../lib/utils';
 import { format } from 'date-fns';
 import api from '../lib/api';
@@ -40,6 +43,8 @@ export default function Attendance() {
   const [selectedBatch, setSelectedBatch] = useState(null);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [absentAlertOpen, setAbsentAlertOpen] = useState(false);
+  const [absentAlertIdx, setAbsentAlertIdx] = useState(0);
 
   const unreadNotificationsCount = (realNotifications || []).filter(n => !n.isRead).length;
 
@@ -177,6 +182,25 @@ export default function Attendance() {
   const totalMarked = presentCount + absentCount + lateCount;
   const attendancePercentage = totalMarked > 0 ? Math.round((totalPresentCount / totalMarked) * 100) : 0;
 
+  const absentStudents = React.useMemo(
+    () => batchStudents.filter((s) => attendanceState[s.id]?.tuition === 'absent'),
+    [batchStudents, attendanceState]
+  );
+
+  const getAbsentWhatsAppUrl = (student) => {
+    const rawPhone = student?.parentPhone || student?.phone || '';
+    const digits = String(rawPhone).replace(/\D/g, '');
+    if (!digits) return '#';
+    const formatted = digits.length === 10 ? `91${digits}` : digits;
+    const tutor = getTutorProfile();
+    const batchName = batches.find((b) => b.id === selectedBatch)?.name || 'tuition';
+    const dateLabel = format(currentDate, 'dd MMM yyyy');
+    const text = encodeURIComponent(
+      `Hello ${student.parentName || 'Parent'}, ${student.name} was marked absent for ${batchName} class today (${dateLabel}). Please let us know if everything is okay. — ${tutor.tuitionName || tutor.name || 'Tuition'}`
+    );
+    return `https://wa.me/${formatted}?text=${text}`;
+  };
+
   const handlePrevDay = () => {
     const newDate = new Date(currentDate);
     newDate.setDate(newDate.getDate() - 1);
@@ -305,6 +329,33 @@ export default function Attendance() {
             </button>
           </div>
         </div>
+
+        {/* Absent Auto-Alert Broadcast Banner */}
+        {absentStudents.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setAbsentAlertIdx(0);
+              setAbsentAlertOpen(true);
+            }}
+            className="w-full press-scale flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-500/30 text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                <MessageCircle className="w-4 h-4 stroke-[2.3]" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-zinc-900 dark:text-white truncate">
+                  {absentStudents.length} absent today — notify {absentStudents.length === 1 ? 'parent' : `all ${absentStudents.length} parents`}?
+                </p>
+                <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 truncate">
+                  1-tap WhatsApp alert broadcast
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+          </button>
+        )}
 
         {/* 4. 2x2 Stats Grid */}
         <div className="grid grid-cols-2 gap-2.5">
@@ -769,7 +820,22 @@ export default function Attendance() {
         </Card>
 
         {/* Desktop Save Action */}
-        <div className="flex justify-end">
+        <div className="flex items-center justify-between gap-3">
+          {absentStudents.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setAbsentAlertIdx(0);
+                setAbsentAlertOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold transition-all cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Notify {absentStudents.length} Absent {absentStudents.length === 1 ? 'Parent' : 'Parents'} on WhatsApp</span>
+            </button>
+          ) : (
+            <span />
+          )}
           <Button 
             size="lg" 
             onClick={handleSave}
@@ -780,6 +846,103 @@ export default function Attendance() {
           </Button>
         </div>
       </div>
+
+      {/* Bulk Absent WhatsApp Alert Stepper Sheet */}
+      {absentAlertOpen && absentStudents.length > 0 && (() => {
+        const safeIdx = Math.min(absentAlertIdx, absentStudents.length - 1);
+        const current = absentStudents[safeIdx];
+        const isLast = safeIdx >= absentStudents.length - 1;
+        const waUrl = getAbsentWhatsAppUrl(current);
+        const hasPhone = waUrl !== '#';
+        return (
+          <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center">
+            <div
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => setAbsentAlertOpen(false)}
+            />
+            <div className="relative w-full sm:max-w-md bg-white dark:bg-[#121622] rounded-t-3xl sm:rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:pb-5 space-y-4 sheet-spring">
+              <div className="sm:hidden flex justify-center -mt-2 pb-1">
+                <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+              </div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    Absent Alert • {safeIdx + 1} of {absentStudents.length}
+                  </span>
+                  <h3 className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white mt-0.5">
+                    {current.name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAbsentAlertOpen(false)}
+                  className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+                  style={{ width: `${Math.round(((safeIdx + 1) / absentStudents.length) * 100)}%` }}
+                />
+              </div>
+
+              <div className="surface-elevated rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">
+                    Parent / Contact
+                  </span>
+                  <span className="text-sm font-bold text-zinc-900 dark:text-white">
+                    {current.parentName || current.name}
+                  </span>
+                </div>
+                <span className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-300">
+                  {current.parentPhone || current.phone || 'No phone'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isLast) setAbsentAlertOpen(false);
+                    else setAbsentAlertIdx((i) => i + 1);
+                  }}
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-zinc-700 dark:text-zinc-300 font-bold text-sm hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  {isLast ? 'Close' : 'Skip'}
+                </button>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (!hasPhone) {
+                      e.preventDefault();
+                      toast.warning('No phone number saved for this student');
+                      return;
+                    }
+                    setTimeout(() => {
+                      if (isLast) setAbsentAlertOpen(false);
+                      else setAbsentAlertIdx((i) => i + 1);
+                    }, 350);
+                  }}
+                  className={`h-[52px] flex-1 px-4 rounded-2xl text-white font-heading font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition-all ${
+                    hasPhone
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-emerald-600/25 active:scale-[0.98]'
+                      : 'bg-zinc-400 cursor-not-allowed'
+                  }`}
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{isLast ? 'Send & Finish' : 'Send on WhatsApp →'}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );

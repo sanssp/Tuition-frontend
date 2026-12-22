@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   LayoutGrid,
+  Home,
   Wrench,
   Users,
   BookOpen,
@@ -704,12 +705,12 @@ export function DashboardLayout() {
                   {isActive && (
                     <span className="absolute top-0 w-6 h-0.5 bg-red-500 rounded-full shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
                   )}
-                  <LayoutGrid
+                  <Home
                     className={`w-4 h-4 ${isActive ? "text-red-500 stroke-[2.4]" : "stroke-[1.8]"}`}
                     aria-hidden="true"
                   />
                   <span className="text-[9.5px] leading-tight tracking-tight">
-                    Dashboard
+                    Home
                   </span>
                 </>
               )}
