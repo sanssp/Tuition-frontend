@@ -179,27 +179,133 @@ export function DataProvider({ children }) {
     );
   };
 
-  // Fees
+  // Fees (optimistic instant UI updates across Fees, OverdueStudents, Dashboard & StudentView)
   const recordFeePayment = async (paymentData) => {
-    const res = await feeService.recordPayment(paymentData);
-    await refreshData();
-    return res;
+    const prevPayments = feePayments;
+    const prevUnpaid = unpaidStudents;
+    const tempId = `temp-fee-${Date.now()}`;
+    const paidStudentId = paymentData?.studentId;
+    const paidAmt = Number(paymentData?.amount) || 0;
+    const month = paymentData?.month || new Date().toISOString().slice(0, 7);
+
+    // 1. Optimistically add to feePayments
+    setFeePayments((prev) => [
+      {
+        _id: tempId,
+        id: tempId,
+        ...paymentData,
+        amount: paidAmt,
+        month,
+        date: paymentData?.date || new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      },
+      ...(Array.isArray(prev) ? prev : []),
+    ]);
+
+    // 2. Optimistically reduce/remove student from overdue list
+    if (paidStudentId && paidAmt > 0) {
+      setunpaidStudents((prev) =>
+        (Array.isArray(prev) ? prev : [])
+          .map((s) => {
+            const sId = s._id || s.id;
+            if (String(sId) !== String(paidStudentId)) return s;
+            const currentPending = Math.abs(
+              Number(
+                s.feeStatus?.pendingAmount ??
+                  s.feeStatus?.balance ??
+                  s.monthlyFee ??
+                  s.fees ??
+                  0
+              )
+            );
+            const nextPending = Math.max(0, currentPending - paidAmt);
+            if (nextPending <= 0) return null;
+            return {
+              ...s,
+              feeStatus: {
+                ...(typeof s.feeStatus === "object" && s.feeStatus ? s.feeStatus : {}),
+                pendingAmount: nextPending,
+                balance: nextPending,
+              },
+            };
+          })
+          .filter(Boolean)
+      );
+    }
+
+    try {
+      const res = await feeService.recordPayment(paymentData);
+      // Replace temp entry with server record if returned
+      const saved = res?.payment || res?.data || (res?._id ? res : null);
+      if (saved && saved._id) {
+        setFeePayments((prev) =>
+          (Array.isArray(prev) ? prev : []).map((p) =>
+            p._id === tempId ? { ...p, ...saved, id: saved._id } : p
+          )
+        );
+      }
+      await Promise.all([refreshData(), getOverdueStudents()]);
+      return res;
+    } catch (err) {
+      setFeePayments(prevPayments);
+      setunpaidStudents(prevUnpaid);
+      throw err;
+    }
   };
 
   const deleteFeePayment = async (studentId, month) => {
-    await feeService.deletePayment(studentId, month);
-    await refreshData();
+    const prevPayments = feePayments;
+    setFeePayments((prev) =>
+      (Array.isArray(prev) ? prev : []).filter((p) => {
+        const pStudentId = p.studentId?._id || p.studentId;
+        return !(String(pStudentId) === String(studentId) && p.month === month);
+      })
+    );
+    try {
+      await feeService.deletePayment(studentId, month);
+      await Promise.all([refreshData(), getOverdueStudents()]);
+    } catch (err) {
+      setFeePayments(prevPayments);
+      throw err;
+    }
   };
 
   const deleteFeePaymentById = async (feeId) => {
-    await feeService.deletePaymentById(feeId);
-    await refreshData();
+    const prevPayments = feePayments;
+    setFeePayments((prev) =>
+      (Array.isArray(prev) ? prev : []).filter(
+        (p) => String(p._id || p.id) !== String(feeId)
+      )
+    );
+    try {
+      await feeService.deletePaymentById(feeId);
+      await Promise.all([refreshData(), getOverdueStudents()]);
+    } catch (err) {
+      setFeePayments(prevPayments);
+      throw err;
+    }
   };
 
   const updateFeePayment = async (studentId, month, amount) => {
-    const res = await feeService.updatePayment(studentId, month, amount);
-    await refreshData();
-    return res;
+    const prevPayments = feePayments;
+    const nextAmt = Number(amount) || 0;
+    setFeePayments((prev) =>
+      (Array.isArray(prev) ? prev : []).map((p) => {
+        const pStudentId = p.studentId?._id || p.studentId;
+        if (String(pStudentId) === String(studentId) && p.month === month) {
+          return { ...p, amount: nextAmt };
+        }
+        return p;
+      })
+    );
+    try {
+      const res = await feeService.updatePayment(studentId, month, amount);
+      await Promise.all([refreshData(), getOverdueStudents()]);
+      return res;
+    } catch (err) {
+      setFeePayments(prevPayments);
+      throw err;
+    }
   };
 
   const getOverdueStudents = async () => {
