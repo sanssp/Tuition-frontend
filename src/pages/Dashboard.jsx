@@ -155,11 +155,25 @@ export default function Dashboard() {
       .sort((a, b) => getComparableDate(a) - getComparableDate(b));
   }, [scheduleClasses, todayStr]);
 
+  const normalizeClassStatus = (cls) => {
+    const raw = String(cls?.status || "").trim().toLowerCase();
+    if (raw === "completed" || raw === "done") return "completed";
+    if (raw === "cancelled" || raw === "canceled") return "cancelled";
+    if (raw === "rescheduled") return "rescheduled";
+    return "upcoming";
+  };
+
   const todaysCount = todaysClasses.length;
   const todaysCompletedCount = todaysClasses.filter(
-    (c) => c.status === "Completed",
+    (c) => normalizeClassStatus(c) === "completed",
   ).length;
-  const todaysUpcomingCount = todaysCount - todaysCompletedCount;
+  const todaysCancelledCount = todaysClasses.filter(
+    (c) => normalizeClassStatus(c) === "cancelled",
+  ).length;
+  const todaysUpcomingCount = Math.max(
+    0,
+    todaysCount - todaysCompletedCount - todaysCancelledCount,
+  );
   const formattedToday = new Date().toLocaleDateString("en-IN", {
     weekday: "short",
     day: "numeric",
@@ -180,7 +194,8 @@ export default function Dashboard() {
   };
 
   const getClassCountdown = (cls) => {
-    if (cls.status === "Completed") return null;
+    const status = normalizeClassStatus(cls);
+    if (status === "completed" || status === "cancelled") return null;
     const start = getComparableDate(cls);
     if (isNaN(start.getTime())) return null;
     const diffMin = Math.round((start.getTime() - Date.now()) / 60000);
@@ -489,7 +504,10 @@ export default function Dashboard() {
             ) : (
               <div className="space-y-2">
                 {todaysClasses.slice(0, 3).map((cls) => {
-                  const isCompleted = cls.status === "Completed";
+                  const statusKey = normalizeClassStatus(cls);
+                  const isCompleted = statusKey === "completed";
+                  const isCancelled = statusKey === "cancelled";
+                  const isRescheduled = statusKey === "rescheduled";
                   const batchName = getBatchName(cls);
                   const countdown = getClassCountdown(cls);
                   const rawTime = (cls.time || "TBA").trim();
@@ -497,30 +515,62 @@ export default function Dashboard() {
                   const timeMain = timeMatch ? timeMatch[1] : rawTime;
                   const timePeriod = timeMatch && timeMatch[2] ? timeMatch[2].toUpperCase() : "";
 
+                  const barClass = isCompleted
+                    ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"
+                    : isCancelled
+                      ? "bg-zinc-500/70"
+                      : isRescheduled
+                        ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]"
+                        : "bg-gradient-to-b from-red-500 to-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.75)]";
+
+                  const timeClass = isCompleted
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : isCancelled
+                      ? "text-zinc-400 dark:text-zinc-500 line-through"
+                      : isRescheduled
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-red-600 dark:text-rose-400";
+
+                  const badgeClass = isCompleted
+                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                    : isCancelled
+                      ? "bg-zinc-500/15 text-zinc-500 dark:text-zinc-400 border-zinc-500/25"
+                      : isRescheduled
+                        ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                        : "bg-red-500/10 text-red-600 dark:text-rose-400 border-red-500/25";
+
+                  const dotClass = isCompleted
+                    ? "bg-emerald-500"
+                    : isCancelled
+                      ? "bg-zinc-400"
+                      : isRescheduled
+                        ? "bg-amber-500"
+                        : "bg-red-500 animate-pulse";
+
+                  const badgeLabel = isCompleted
+                    ? t("completed")
+                    : isCancelled
+                      ? "Cancelled"
+                      : isRescheduled
+                        ? "Rescheduled"
+                        : t("upcoming");
+
                   return (
                     <div
                       key={cls.id || cls._id}
                       onClick={() => navigate("/schedule?tab=list&filter=today")}
-                      className="relative flex items-center justify-between gap-2.5 p-2.5 pl-3.5 rounded-2xl bg-zinc-50/90 dark:bg-[#181d2a]/90 hover:bg-zinc-100/90 dark:hover:bg-[#1e2436] border border-zinc-200/70 dark:border-zinc-800/80 active:scale-[0.985] transition-all cursor-pointer overflow-hidden"
+                      className={`relative flex items-center justify-between gap-2.5 p-2.5 pl-3.5 rounded-2xl bg-zinc-50/90 dark:bg-[#181d2a]/90 hover:bg-zinc-100/90 dark:hover:bg-[#1e2436] border border-zinc-200/70 dark:border-zinc-800/80 active:scale-[0.985] transition-all cursor-pointer overflow-hidden ${isCancelled ? "opacity-75" : ""}`}
                     >
                       {/* Left Accent Glow Bar */}
                       <div
-                        className={`absolute left-0 top-2 bottom-2 w-1 rounded-r-full ${
-                          isCompleted
-                            ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"
-                            : "bg-gradient-to-b from-red-500 to-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.75)]"
-                        }`}
+                        className={`absolute left-0 top-2 bottom-2 w-1 rounded-r-full ${barClass}`}
                       />
 
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         {/* Time Pill */}
                         <div className="min-w-[58px] px-2 py-1.5 rounded-xl bg-white dark:bg-[#0f131d] border border-zinc-200/80 dark:border-zinc-800 text-center flex-shrink-0 shadow-sm">
                           <span
-                            className={`block text-[13px] font-heading font-extrabold leading-none ${
-                              isCompleted
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-red-600 dark:text-rose-400"
-                            }`}
+                            className={`block text-[13px] font-heading font-extrabold leading-none ${timeClass}`}
                           >
                             {timeMain}
                           </span>
@@ -533,7 +583,7 @@ export default function Dashboard() {
 
                         {/* Subject & Batch Info */}
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-[13px] font-heading font-extrabold text-zinc-900 dark:text-white leading-tight truncate">
+                          <h4 className={`text-[13px] font-heading font-extrabold text-zinc-900 dark:text-white leading-tight truncate ${isCancelled ? "line-through opacity-75" : ""}`}>
                             {cls.subject || cls.title || "Class"}
                           </h4>
                           <div className="flex items-center gap-1.5 mt-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 min-w-0">
@@ -560,32 +610,24 @@ export default function Dashboard() {
                       {/* Status Badge + 1-tap Attendance */}
                       <div className="flex flex-col items-end gap-1 flex-shrink-0">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            isCompleted
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                              : "bg-red-500/10 text-red-600 dark:text-rose-400 border-red-500/25"
-                          }`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}`}
                         >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isCompleted
-                                ? "bg-emerald-500"
-                                : "bg-red-500 animate-pulse"
-                            }`}
-                          />
-                          {isCompleted ? t("completed") : t("upcoming")}
+                          <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                          {badgeLabel}
                         </span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate("/attendance");
-                          }}
-                          className="inline-flex items-center gap-0.5 text-[10px] font-bold text-red-600 dark:text-rose-400 hover:underline cursor-pointer"
-                        >
-                          <span>{t("attendance")}</span>
-                          <ChevronRight className="w-3 h-3" />
-                        </button>
+                        {!isCancelled && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate("/attendance");
+                            }}
+                            className="inline-flex items-center gap-0.5 text-[10px] font-bold text-red-600 dark:text-rose-400 hover:underline cursor-pointer"
+                          >
+                            <span>{t("attendance")}</span>
+                            <ChevronRight className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
@@ -1027,21 +1069,47 @@ export default function Dashboard() {
                           </div>
                         </div>
                         <div className="flex sm:flex-col gap-2">
-                          {c.status === "Completed" ? (
-                            <Badge
-                              variant="success"
-                              className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 justify-center"
-                            >
-                              Completed
-                            </Badge>
-                          ) : (
-                            <Badge
-                              variant="secondary"
-                              className="bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300 justify-center"
-                            >
-                              Upcoming
-                            </Badge>
-                          )}
+                          {(() => {
+                            const statusKey = normalizeClassStatus(c);
+                            if (statusKey === "completed") {
+                              return (
+                                <Badge
+                                  variant="success"
+                                  className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 justify-center"
+                                >
+                                  Completed
+                                </Badge>
+                              );
+                            }
+                            if (statusKey === "cancelled") {
+                              return (
+                                <Badge
+                                  variant="secondary"
+                                  className="bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 justify-center"
+                                >
+                                  Cancelled
+                                </Badge>
+                              );
+                            }
+                            if (statusKey === "rescheduled") {
+                              return (
+                                <Badge
+                                  variant="secondary"
+                                  className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 justify-center"
+                                >
+                                  Rescheduled
+                                </Badge>
+                              );
+                            }
+                            return (
+                              <Badge
+                                variant="secondary"
+                                className="bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300 justify-center"
+                              >
+                                Upcoming
+                              </Badge>
+                            );
+                          })()}
                         </div>
                       </div>
                     );

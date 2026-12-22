@@ -26,10 +26,12 @@ import {
 } from 'lucide-react';
 
 import { BatchesSkeleton } from '../components/ui/Skeleton';
+import { useFeedback } from '../context/FeedbackContext';
 
 export default function Batches() {
   const { batches, addBatch, updateBatch, deleteBatch, realNotifications, isLoading } = useData();
   const { theme, toggleTheme } = useTheme();
+  const { toast, confirm } = useFeedback();
   const navigate = useNavigate();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -96,18 +98,25 @@ export default function Batches() {
           attendanceAvg: 100, // Default for new
         });
       }
+      toast.success(editingId ? "Batch updated!" : "Batch created!");
       handleCloseModal();
     } catch (error) {
       console.error("Error saving batch:", error);
-      alert("Failed to save batch.");
+      toast.error("Failed to save batch.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this batch?")) {
+  const handleDelete = async (id) => {
+    const ok = await confirm({
+      title: "Delete this batch?",
+      message: "All students in this batch will stay saved, but the batch will be removed.",
+      confirmText: "Delete Batch",
+    });
+    if (ok) {
       deleteBatch(id);
+      toast.success("Batch deleted.");
     }
   };
 

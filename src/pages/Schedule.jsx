@@ -8,6 +8,7 @@ import './calendar.css';
 import './calendar-agenda.css';
 import { useData } from '../context/DataContext';
 import { toLocalDateStr, getBatchAccent } from '../lib/utils';
+import { useFeedback } from '../context/FeedbackContext';
 import { 
   Plus, 
   X, 
@@ -153,6 +154,7 @@ function CustomToolbar({ label, onNavigate, onView, view }) {
 
 function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
   const navigate = useNavigate();
+  const { toast, confirm } = useFeedback();
   const [searchParams] = useSearchParams();
   const validFilters = ['all', 'today', 'thisweek', 'upcoming'];
   const urlFilter = searchParams.get('filter');
@@ -343,10 +345,17 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => {
-                             if (window.confirm(`Are you sure you want to delete "${cls.subject}" on ${classDate.toLocaleDateString()}?`)) {
-                               deleteClass(cls._id || cls.id).catch(() => alert("Failed to delete class"));
-                             }
+                          onClick={async () => {
+                            const ok = await confirm({
+                              title: `Delete "${cls.subject}"?`,
+                              message: `Scheduled for ${classDate.toLocaleDateString()}. This cannot be undone.`,
+                              confirmText: "Delete Class",
+                            });
+                            if (ok) {
+                              deleteClass(cls._id || cls.id)
+                                .then(() => toast.success("Class deleted."))
+                                .catch(() => toast.error("Failed to delete class."));
+                            }
                           }}
                           className="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
                           title="Delete Class"
@@ -404,6 +413,7 @@ import { CalendarSkeleton } from '../components/ui/Skeleton';
 
 export default function Schedule() {
   const { scheduleClasses, batches, addScheduleClass, addBulkScheduleClasses, updateScheduleClass, deleteClass, isLoading } = useData();
+  const { toast, confirm } = useFeedback();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -623,15 +633,15 @@ export default function Schedule() {
   const handleSaveClasses = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (!formState.batchId) {
-      alert("Please select a batch.");
+      toast.warning("Please select a batch.");
       return;
     }
     if (!formState.subject) {
-      alert("Please specify a subject.");
+      toast.warning("Please specify a subject.");
       return;
     }
     if (calculatedClasses.length === 0) {
-      alert("No class dates match the selected schedule criteria.");
+      toast.warning("No class dates match the selected schedule criteria.");
       return;
     }
 
@@ -687,7 +697,7 @@ export default function Schedule() {
       });
     } catch (err) {
       console.error(err);
-      alert("Failed to schedule classes. Please try again.");
+      toast.error("Failed to schedule classes. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -721,9 +731,10 @@ export default function Schedule() {
       });
       setIsEditModalOpen(false);
       setEditingClass(null);
+      toast.success("Class updated!");
     } catch (err) {
       console.error(err);
-      alert("Failed to update class.");
+      toast.error("Failed to update class.");
     } finally {
       setIsSubmitting(false);
     }
@@ -1469,9 +1480,16 @@ export default function Schedule() {
 
               <button
                 type="button"
-                onClick={() => {
-                  if (window.confirm(`Delete the class "${selectedEventModal.subject}" on ${new Date(selectedEventModal.date).toLocaleDateString()}?`)) {
-                    deleteClass(selectedEventModal._id || selectedEventModal.id).catch(() => alert("Failed to delete class"));
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: `Delete "${selectedEventModal.subject}"?`,
+                    message: `Scheduled for ${new Date(selectedEventModal.date).toLocaleDateString()}. This cannot be undone.`,
+                    confirmText: "Delete Class",
+                  });
+                  if (ok) {
+                    deleteClass(selectedEventModal._id || selectedEventModal.id)
+                      .then(() => toast.success("Class deleted."))
+                      .catch(() => toast.error("Failed to delete class."));
                     setSelectedEventModal(null);
                   }
                 }}

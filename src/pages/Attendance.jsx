@@ -30,10 +30,12 @@ import { cn } from '../lib/utils';
 import { format } from 'date-fns';
 import api from '../lib/api';
 import { AttendanceSkeleton } from '../components/ui/Skeleton';
+import { useFeedback } from '../context/FeedbackContext';
 
 export default function Attendance() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { toast } = useFeedback();
   const { batches, students, refreshData, realNotifications, scheduleClasses, isLoading } = useData();
   const [selectedBatch, setSelectedBatch] = useState(null);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -118,13 +120,13 @@ export default function Attendance() {
       };
 
       await api.post('/attendance', payload);
-      alert('Attendance saved successfully!');
+      toast.success(`Attendance saved for ${records.length} student${records.length === 1 ? '' : 's'}!`);
       // Refresh global state so batches page updates its average
       refreshData();
     } catch (error) {
       console.error('Error saving attendance:', error);
       const errorMsg = error.response?.data?.message || error.message;
-      alert(`Failed to save attendance: ${errorMsg}`);
+      toast.error(`Failed to save attendance: ${errorMsg}`);
     } finally {
       setIsSubmitting(false);
     }

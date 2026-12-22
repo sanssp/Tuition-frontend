@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { CollectPaymentModal } from "../components/fees/CollectPaymentModal";
+import { useFeedback } from "../context/FeedbackContext";
 
 function getInitials(name) {
   if (!name) return "ST";
@@ -32,6 +33,7 @@ function getInitials(name) {
 export default function OverdueStudents() {
   const navigate = useNavigate();
   const { unpaidStudents, batches, recordFeePayment } = useData();
+  const { toast } = useFeedback();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBatch, setSelectedBatch] = useState("All");
@@ -87,9 +89,10 @@ export default function OverdueStudents() {
         month: paymentData.month || selectedMonth || new Date().toISOString().slice(0, 7)
       });
       setCollectingStudent(null);
+      toast.success("Payment recorded!");
     } catch (err) {
       console.error("Failed to record payment", err);
-      alert("Failed to record payment.");
+      toast.error("Failed to record payment.");
     } finally {
       setIsSubmitting(false);
     }

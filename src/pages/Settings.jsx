@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useData } from '../context/DataContext';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { MobileHeaderActions } from '../components/layout/MobileHeader';
+import { useFeedback } from '../context/FeedbackContext';
 import { 
   ArrowLeft, 
   Sun, 
@@ -65,6 +66,7 @@ export default function Settings() {
   const navigate = useNavigate();
   const { theme, toggleTheme, setTheme } = useTheme();
   const { batches, students, realNotifications } = useData();
+  const { toast } = useFeedback();
 
   const [currentUser, setCurrentUser] = useState(() => {
     return JSON.parse(localStorage.getItem('tutorProfile') || '{"name":"Sanjit","email":"sanjitpal1234@gmail.com","tuitionName":"Setupclass Tuition Hub"}');
@@ -112,9 +114,10 @@ export default function Settings() {
       localStorage.setItem('tutorProfile', JSON.stringify(updatedProfile));
       setCurrentUser(updatedProfile);
       setIsEditModalOpen(false);
+      toast.success('Profile updated!');
     } catch (err) {
       console.error(err);
-      alert('Failed to update profile.');
+      toast.error('Failed to update profile.');
     } finally {
       setIsSavingProfile(false);
     }

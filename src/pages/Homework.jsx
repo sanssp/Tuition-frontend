@@ -37,10 +37,12 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { HomeworkSkeleton } from '../components/ui/Skeleton';
+import { useFeedback } from '../context/FeedbackContext';
 
 export default function Homework() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { toast, confirm } = useFeedback();
   const { batches, students, realNotifications } = useData();
   const [homeworkList, setHomeworkList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -70,7 +72,7 @@ export default function Homework() {
     const file = e.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('image/')) {
-        alert('Please select a valid image file (PNG, JPG, JPEG, WEBP)');
+        toast.warning('Please select a valid image file (PNG, JPG, JPEG, WEBP)');
         return;
       }
       setFormData(prev => ({ ...prev, image: file }));
@@ -145,7 +147,7 @@ export default function Homework() {
   const handleCreateHomework = async (e) => {
     e.preventDefault();
     if (!formData.title || !formData.subject || !formData.batchId || !formData.dueDate) {
-      alert('Please fill in all required fields.');
+      toast.warning('Please fill in all required fields.');
       return;
     }
 
@@ -194,25 +196,32 @@ export default function Homework() {
       setHomeworkList(updated);
       localStorage.setItem('tutor_homework_cache', JSON.stringify(updated));
 
+      toast.success('Homework assigned!');
       handleCloseModal();
     } catch (err) {
       console.error(err);
-      alert('Failed to assign homework.');
+      toast.error('Failed to assign homework.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this homework assignment?')) return;
+    const ok = await confirm({
+      title: 'Delete this homework?',
+      message: 'Students will no longer see this assignment.',
+      confirmText: 'Delete',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/homework/${id}`).catch(() => null);
       const updated = homeworkList.filter(item => (item._id !== id && item.id !== id));
       setHomeworkList(updated);
       localStorage.setItem('tutor_homework_cache', JSON.stringify(updated));
+      toast.success('Homework deleted.');
     } catch (err) {
       console.error(err);
-      alert('Failed to delete homework assignment.');
+      toast.error('Failed to delete homework assignment.');
     }
   };
 

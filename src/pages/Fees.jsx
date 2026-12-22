@@ -24,10 +24,12 @@ import { FeeStudentCard } from "../components/fees/FeeStudentCard";
 import { PaidStudentCard } from "../components/fees/PaidStudentCard";
 import { CollectPaymentModal } from "../components/fees/CollectPaymentModal";
 import { MobileHeaderActions } from "../components/layout/MobileHeader";
+import { useFeedback } from "../context/FeedbackContext";
 
 export default function Fees() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { toast } = useFeedback();
   const {
     students,
     feePayments,
@@ -208,8 +210,9 @@ export default function Fees() {
         note,
       });
       setCollectingStudent(null);
+      toast.success("Payment recorded!");
     } catch (err) {
-      alert("Failed to record payment.");
+      toast.error("Failed to record payment.");
     } finally {
       setIsSubmitting(false);
     }
@@ -228,8 +231,9 @@ export default function Fees() {
         selectedMonth,
       );
       setDeleteTarget(null);
+      toast.success("Payment removed.");
     } catch (err) {
-      alert("Failed to delete payment.");
+      toast.error("Failed to delete payment.");
     } finally {
       setIsDeleting(false);
     }

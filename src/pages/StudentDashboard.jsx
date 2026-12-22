@@ -185,11 +185,19 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        <div className="text-right flex-shrink-0">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400 block">
-            SUBJECT
+        <div className="text-right flex-shrink-0 flex flex-col items-end gap-1">
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+              billingCycle?.isCurrentPaid || data?.student?.feeStatus === "Paid"
+                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+            }`}
+          >
+            {billingCycle?.isCurrentPaid || data?.student?.feeStatus === "Paid"
+              ? "Fees Paid ✓"
+              : `Due ₹${(monthlyTuitionFee || 0).toLocaleString("en-IN")}`}
           </span>
-          <span className="text-xs font-bold text-red-500">
+          <span className="text-[11px] font-bold text-red-500">
             {data.student?.batch?.subject || "All Classes"}
           </span>
         </div>

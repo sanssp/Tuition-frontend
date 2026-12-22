@@ -52,10 +52,12 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "../components/ui/Card";
 import { TableSkeleton, CardGridSkeleton } from "../components/ui/Skeleton";
+import { useFeedback } from "../context/FeedbackContext";
 
 export default function Students() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { toast, confirm } = useFeedback();
   const {
     students,
     feePayments,
@@ -188,7 +190,7 @@ export default function Students() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.batchId) {
-      alert("Please select a batch.");
+      toast.warning("Please select a batch.");
       return;
     }
     const batchName =
@@ -207,18 +209,25 @@ export default function Students() {
           joiningDate: new Date().toISOString(),
         });
       }
+      toast.success(editingId ? "Student updated!" : "Student added!");
       handleCloseModal();
     } catch (error) {
       console.error("Error saving student:", error);
-      alert("Failed to save student. Please try again.");
+      toast.error("Failed to save student. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this student?")) {
+  const handleDelete = async (id) => {
+    const ok = await confirm({
+      title: "Delete this student?",
+      message: "This will remove the student and their profile from your roster.",
+      confirmText: "Delete Student",
+    });
+    if (ok) {
       deleteStudent(id);
+      toast.success("Student deleted.");
     }
   };
 

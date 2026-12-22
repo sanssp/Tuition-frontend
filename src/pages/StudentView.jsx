@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { startOfMonth, endOfMonth, eachDayOfInterval, format, parseISO, getDay, isBefore, startOfToday, getDaysInMonth, isValid } from 'date-fns';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useData } from '../context/DataContext';
+import { useFeedback } from '../context/FeedbackContext';
 import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -46,6 +47,7 @@ import api from '../lib/api';
 export default function StudentView() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast, confirm } = useFeedback();
   const [searchParams] = useSearchParams();
   const {
     students,
@@ -366,7 +368,7 @@ export default function StudentView() {
   const cleanPhone = (student.phone || '').replace(/\D/g, '');
   const handleCall = () => {
     if (!cleanPhone) {
-      alert("No phone number registered for this student.");
+      toast.warning("No phone number registered for this student.");
       return;
     }
     window.location.href = `tel:${cleanPhone}`;
@@ -374,7 +376,7 @@ export default function StudentView() {
 
   const handleSMS = () => {
     if (!cleanPhone) {
-      alert("No phone number registered for this student.");
+      toast.warning("No phone number registered for this student.");
       return;
     }
     window.location.href = `sms:${cleanPhone}`;
@@ -382,7 +384,7 @@ export default function StudentView() {
 
   const handleWhatsApp = () => {
     if (!cleanPhone) {
-      alert("No phone number registered for this student.");
+      toast.warning("No phone number registered for this student.");
       return;
     }
     const formattedPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`;
@@ -390,12 +392,18 @@ export default function StudentView() {
   };
 
   const handleDelete = async () => {
-    if (window.confirm(`Are you sure you want to delete ${student.name}? This will remove all their records.`)) {
+    const ok = await confirm({
+      title: `Delete ${student.name}?`,
+      message: "This will permanently remove all of their records.",
+      confirmText: "Delete Student",
+    });
+    if (ok) {
       try {
         await deleteStudent(student.id || student._id);
+        toast.success("Student deleted.");
         navigate('/students');
       } catch (err) {
-        alert("Failed to delete student.");
+        toast.error("Failed to delete student.");
       }
     }
   };
@@ -427,8 +435,9 @@ export default function StudentView() {
       await updateStudent(student.id || student._id, { ...editFormData, batchName });
       setIsEditModalOpen(false);
       refreshData();
+      toast.success("Student profile updated!");
     } catch (err) {
-      alert("Failed to update student profile.");
+      toast.error("Failed to update student profile.");
     } finally {
       setIsSavingEdit(false);
     }
@@ -447,8 +456,9 @@ export default function StudentView() {
       });
       setIsPayModalOpen(false);
       refreshData();
+      toast.success("Fee payment recorded!");
     } catch (err) {
-      alert("Failed to record fee payment.");
+      toast.error("Failed to record fee payment.");
     } finally {
       setIsRecordingPayment(false);
     }

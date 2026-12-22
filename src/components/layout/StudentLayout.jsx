@@ -433,7 +433,12 @@ export function StudentLayout() {
           {/* Main Subview Outlet */}
           <main className="flex-1 pb-28 md:pb-12">
             <div className="pt-2 md:pt-6">
-              <Outlet />
+              <div
+                key={location.pathname}
+                className="animate-in fade-in slide-in-from-bottom-1 duration-200"
+              >
+                <Outlet />
+              </div>
             </div>
           </main>
         </div>

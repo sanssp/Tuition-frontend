@@ -9,6 +9,7 @@ import {
 import { DataProvider } from "./context/DataContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { LanguageProvider } from "./context/LanguageContext";
+import { FeedbackProvider } from "./context/FeedbackContext";
 import { GoogleTranslateEngine } from "./components/common/GoogleTranslateEngine";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
 import { StudentLayout } from "./components/layout/StudentLayout";
@@ -65,6 +66,7 @@ function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
+        <FeedbackProvider>
         <GoogleTranslateEngine />
         <DataProvider>
         <Router>
@@ -132,6 +134,7 @@ function App() {
           </Suspense>
         </Router>
       </DataProvider>
+      </FeedbackProvider>
       </LanguageProvider>
     </ThemeProvider>
   );
