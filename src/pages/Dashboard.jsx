@@ -34,7 +34,7 @@ import {
 import { Button } from "../components/ui/Button";
 import { DashboardSkeleton } from "../components/ui/Skeleton";
 import { MobileHeaderActions } from "../components/layout/MobileHeader";
-import { toLocalDateStr } from "../lib/utils";
+import { toLocalDateStr, getBatchAccent } from "../lib/utils";
 
 function StatCard({ title, value, icon: Icon, trend, subtext, isClickable = false, onClick }) {
   return (
@@ -102,16 +102,28 @@ export default function Dashboard() {
     localStorage.getItem("tutorProfile") || '{"name":"Tutor"}',
   );
 
-  const { pendingAmount, pendingCount } = useMemo(() => {
-    let amt = 0;
-    let cnt = 0;
+  const { pendingAmount, pendingCount, collectedAmount, totalFeeAmount, collectionPct } = useMemo(() => {
+    let pendingAmt = 0;
+    let pendingCnt = 0;
+    let collectedAmt = 0;
     students.forEach((s) => {
+      const fee = Number(s.monthlyFee) || 0;
       if (s.feeStatus !== "Paid") {
-        amt += Number(s.monthlyFee) || 0;
-        cnt++;
+        pendingAmt += fee;
+        pendingCnt++;
+      } else {
+        collectedAmt += fee;
       }
     });
-    return { pendingAmount: amt, pendingCount: cnt };
+    const total = collectedAmt + pendingAmt;
+    const pct = total > 0 ? Math.round((collectedAmt / total) * 100) : 0;
+    return {
+      pendingAmount: pendingAmt,
+      pendingCount: pendingCnt,
+      collectedAmount: collectedAmt,
+      totalFeeAmount: total,
+      collectionPct: pct,
+    };
   }, [students]);
 
   const todayStr = toLocalDateStr();
@@ -165,6 +177,25 @@ export default function Dashboard() {
       if (foundBatch) return foundBatch.name;
     }
     return "General";
+  };
+
+  const getClassCountdown = (cls) => {
+    if (cls.status === "Completed") return null;
+    const start = getComparableDate(cls);
+    if (isNaN(start.getTime())) return null;
+    const diffMin = Math.round((start.getTime() - Date.now()) / 60000);
+    if (diffMin >= -60 && diffMin <= 0) {
+      return { label: "Live Now", isLive: true };
+    }
+    if (diffMin > 0 && diffMin < 60) {
+      return { label: `In ${diffMin}m`, isLive: false };
+    }
+    if (diffMin >= 60 && diffMin < 1440) {
+      const hrs = Math.floor(diffMin / 60);
+      const mins = diffMin % 60;
+      return { label: mins > 0 ? `In ${hrs}h ${mins}m` : `In ${hrs}h`, isLive: false };
+    }
+    return null;
   };
 
   const upcomingClasses = scheduleClasses
@@ -317,6 +348,69 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* 1.2 New-Tutor Onboarding Checklist (auto-hides once all 3 steps are complete) */}
+        {(batches.length === 0 || students.length === 0 || scheduleClasses.length === 0) && (
+          <div className="surface-card rounded-3xl p-4 shadow-md space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight">
+                Quick Setup Guide
+              </h3>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/10 text-red-500 dark:text-rose-400">
+                {[batches.length > 0, students.length > 0, scheduleClasses.length > 0].filter(Boolean).length}/3 done
+              </span>
+            </div>
+            <div className="space-y-2">
+              {[
+                { done: batches.length > 0, label: "Create your first batch", to: "/batches" },
+                { done: students.length > 0, label: "Add students to a batch", to: "/students" },
+                { done: scheduleClasses.length > 0, label: "Schedule a class", to: "/schedule" },
+              ].map((step) => (
+                <button
+                  key={step.label}
+                  type="button"
+                  onClick={() => navigate(step.to)}
+                  className={`w-full press-scale flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl border text-left cursor-pointer ${
+                    step.done
+                      ? "bg-emerald-500/8 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                      : "surface-elevated text-zinc-800 dark:text-zinc-200 hover:border-red-500/35"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <CheckCircle2
+                      className={`w-4 h-4 flex-shrink-0 ${
+                        step.done ? "text-emerald-500" : "text-zinc-400 dark:text-zinc-600"
+                      }`}
+                    />
+                    <span className={`text-xs font-bold truncate ${step.done ? "line-through opacity-80" : ""}`}>
+                      {step.label}
+                    </span>
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 flex-shrink-0 opacity-60" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 1.5 Smart Contextual Action Banner (only shows when action is needed) */}
+        {unpaidStudents && unpaidStudents.length > 0 && (
+          <button
+            type="button"
+            onClick={() => navigate("/overduestudents")}
+            className="w-full press-scale flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-red-500/12 via-rose-500/8 to-transparent border border-red-500/25 text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-7 h-7 rounded-xl bg-red-500/20 text-red-500 dark:text-rose-400 flex items-center justify-center flex-shrink-0">
+                <AlertTriangle className="w-3.5 h-3.5 stroke-[2.5]" />
+              </span>
+              <span className="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                {unpaidStudents.length} overdue {unpaidStudents.length === 1 ? "student" : "students"} — send fee reminders
+              </span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-red-500 dark:text-rose-400 flex-shrink-0" />
+          </button>
+        )}
+
         {/* 2. Today's Classes Hero Card (Mobile) */}
         <div className="bg-white dark:bg-gradient-to-br dark:from-[#151924] dark:to-[#0f131d] rounded-3xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800/90 shadow-md relative overflow-hidden">
           {/* Background Ambient Glows (matching same color palette) */}
@@ -397,6 +491,7 @@ export default function Dashboard() {
                 {todaysClasses.slice(0, 3).map((cls) => {
                   const isCompleted = cls.status === "Completed";
                   const batchName = getBatchName(cls);
+                  const countdown = getClassCountdown(cls);
                   const rawTime = (cls.time || "TBA").trim();
                   const timeMatch = rawTime.match(/^(\d{1,2}:\d{2})\s*(AM|PM)?$/i);
                   const timeMain = timeMatch ? timeMatch[1] : rawTime;
@@ -441,9 +536,23 @@ export default function Dashboard() {
                           <h4 className="text-[13px] font-heading font-extrabold text-zinc-900 dark:text-white leading-tight truncate">
                             {cls.subject || cls.title || "Class"}
                           </h4>
-                          <div className="flex items-center gap-1 mt-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 min-w-0">
-                            <BookOpen className="w-3 h-3 text-red-500/80 dark:text-rose-400/80 flex-shrink-0" />
+                          <div className="flex items-center gap-1.5 mt-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 min-w-0">
+                            <span
+                              className={`w-2 h-2 rounded-full flex-shrink-0 ${getBatchAccent(batchName).dot}`}
+                              aria-hidden="true"
+                            />
                             <span className="truncate">{batchName}</span>
+                            {countdown && (
+                              <span
+                                className={`ml-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold leading-none flex-shrink-0 ${
+                                  countdown.isLive
+                                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                    : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                }`}
+                              >
+                                {countdown.label}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -496,6 +605,76 @@ export default function Dashboard() {
                 )}
               </div>
             )}
+          </div>
+        </div>
+
+        {/* 2.5 Fees Snapshot Card (Mobile) */}
+        <div
+          onClick={() => navigate("/fees")}
+          className="surface-card press-scale rounded-3xl p-4 shadow-md relative overflow-hidden cursor-pointer"
+        >
+          <div className="absolute -top-8 -right-8 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="flex items-center justify-between gap-2 relative z-10 mb-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                <IndianRupee className="w-4.5 h-4.5 stroke-[2.3]" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight truncate">
+                  Fees Overview
+                </h3>
+                <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
+                  {collectionPct}% collected
+                  {pendingCount > 0 && (
+                    <>
+                      <span className="mx-1.5 text-zinc-300 dark:text-zinc-700">•</span>
+                      <span className="text-rose-500 dark:text-rose-400 font-semibold">
+                        {pendingCount} pending
+                      </span>
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex-shrink-0">
+              <span>{t("fees")}</span>
+              <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 relative z-10 mb-3">
+            <div className="surface-elevated rounded-2xl px-3 py-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
+                Collected
+              </span>
+              <span className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white block mt-0.5 leading-none">
+                ₹{collectedAmount.toLocaleString("en-IN")}
+              </span>
+            </div>
+            <div
+              onClick={(e) => {
+                if (unpaidStudents && unpaidStudents.length > 0) {
+                  e.stopPropagation();
+                  navigate("/overduestudents");
+                }
+              }}
+              className="surface-elevated rounded-2xl px-3 py-2.5"
+            >
+              <span className="text-[10px] font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400 block">
+                Pending
+              </span>
+              <span className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white block mt-0.5 leading-none">
+                ₹{pendingAmount.toLocaleString("en-IN")}
+              </span>
+            </div>
+          </div>
+
+          {/* Collection Progress Bar */}
+          <div className="relative z-10 h-2 w-full rounded-full bg-zinc-200/80 dark:bg-zinc-800/90 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-700"
+              style={{ width: `${Math.min(100, Math.max(totalFeeAmount > 0 ? 4 : 0, collectionPct))}%` }}
+            />
           </div>
         </div>
 

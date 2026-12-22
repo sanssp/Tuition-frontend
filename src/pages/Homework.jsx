@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { useTheme } from '../context/ThemeContext';
+import { MobileHeaderActions } from '../components/layout/MobileHeader';
+import { getBatchAccent } from '../lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
@@ -263,54 +265,27 @@ export default function Homework() {
       <div className="md:hidden space-y-4 pb-28">
 
         {/* 1. Mobile Top Header Bar */}
-        <div className="flex items-center justify-between pt-1">
-          <div className="flex items-center space-x-3">
+        <div className="flex items-center justify-between pt-1 relative z-40">
+          <div className="flex items-center space-x-3 min-w-0">
             <button
               type="button"
               onClick={() => navigate('/dashboard', { replace: true })}
-              className="w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center text-zinc-900 dark:text-white shadow-sm active:scale-95 transition-all"
+              className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#141824]/90 border border-zinc-200/80 dark:border-white/[0.09] flex items-center justify-center text-zinc-900 dark:text-white shadow-sm active:scale-90 transition-all flex-shrink-0"
               title="Back to Dashboard"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4.5 h-4.5 stroke-[2.2]" />
             </button>
-            <div>
-              <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-none">
+            <div className="min-w-0">
+              <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-none truncate">
                 Homework & Tasks
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-none">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-none truncate">
                 Track and manage all homework & tasks
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300 shadow-sm active:scale-95 transition-all"
-              title="Toggle Theme"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4.5 h-4.5 text-amber-400" />
-              ) : (
-                <Moon className="w-4.5 h-4.5 text-zinc-700" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/notifications')}
-              className="relative w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300 shadow-sm active:scale-95 transition-all"
-              title="Notifications"
-            >
-              <Bell className="w-4.5 h-4.5 stroke-[2]" />
-              {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[9px] font-extrabold text-white bg-red-600 rounded-full border-2 border-white dark:border-zinc-900 shadow-sm">
-                  {unreadNotificationsCount}
-                </span>
-              )}
-            </button>
-          </div>
+          <MobileHeaderActions />
         </div>
 
         {/* 2. Top 3 Stats Grid */}
@@ -472,7 +447,7 @@ export default function Homework() {
                 {/* Bottom Metadata: Batch & Due Date */}
                 <div className="flex items-center justify-between pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-xs">
                   <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300 font-semibold">
-                    <User className="w-3.5 h-3.5 text-red-500" />
+                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${getBatchAccent(batchName).dot}`} />
                     <span>{batchName}</span>
                   </div>
 

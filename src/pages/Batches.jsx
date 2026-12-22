@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { useTheme } from '../context/ThemeContext';
+import { MobileHeaderActions } from '../components/layout/MobileHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
@@ -123,15 +124,15 @@ export default function Batches() {
       <div className="block md:hidden space-y-4 px-1">
         
         {/* Top Header Row with Back Button, Title, and Action Controls */}
-        <div className="flex items-center justify-between relative z-10 pt-1">
+        <div className="flex items-center justify-between relative z-40 pt-1">
           <div className="flex items-center space-x-3 min-w-0">
             {/* Back Button */}
             <button
               onClick={() => navigate('/dashboard', { replace: true })}
-              className="w-10 h-10 rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:text-red-500 active:scale-90 transition-all cursor-pointer flex-shrink-0"
+              className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#141824]/90 border border-zinc-200/80 dark:border-white/[0.09] shadow-sm flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:text-red-500 active:scale-90 transition-all cursor-pointer flex-shrink-0"
               title="Back to Dashboard"
             >
-              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+              <ArrowLeft className="w-4.5 h-4.5 stroke-[2.2]" />
             </button>
             <div className="min-w-0 truncate">
               <h2 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-tight truncate">
@@ -143,33 +144,7 @@ export default function Batches() {
             </div>
           </div>
 
-          {/* Theme & Notifications */}
-          <div className="flex items-center space-x-2 flex-shrink-0 ml-2">
-            <button
-              onClick={toggleTheme}
-              className="w-10 h-10 rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-red-500 active:scale-90 transition-all cursor-pointer"
-              title="Toggle Theme"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4.5 h-4.5 text-amber-400 stroke-[2] drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]" />
-              ) : (
-                <Moon className="w-4.5 h-4.5 text-zinc-700 stroke-[2]" />
-              )}
-            </button>
-
-            <button
-              onClick={() => navigate('/notifications')}
-              className="relative w-10 h-10 rounded-2xl bg-white dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-red-500 active:scale-90 transition-all cursor-pointer"
-              title="Notifications"
-            >
-              <Bell className="w-4.5 h-4.5 stroke-[2]" />
-              {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[9px] font-extrabold text-white bg-red-600 rounded-full border-2 border-white dark:border-zinc-900 shadow-sm">
-                  {unreadNotificationsCount}
-                </span>
-              )}
-            </button>
-          </div>
+          <MobileHeaderActions />
         </div>
 
         {/* 1. Top 2 Metric Cards (TOTAL BATCHES & TOTAL STUDENTS) */}

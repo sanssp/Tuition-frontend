@@ -463,6 +463,23 @@ export default function StudentView() {
     setTimeout(() => setCopiedKey(false), 2000);
   };
 
+  const shareCredentialsUrl = (() => {
+    const rawPhone = String(student?.parentPhone || student?.phone || '').replace(/[^0-9]/g, '');
+    if (!rawPhone) return '';
+    const waPhone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+    const tuitionName = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('tutorProfile') || '{}').tuitionName || 'our Tuition';
+      } catch {
+        return 'our Tuition';
+      }
+    })();
+    const msg = encodeURIComponent(
+      `Hello! Here are the Student Portal login details for ${student?.name || 'Student'} (${tuitionName}):\nLogin ID: ${student?.phone || student?.email || 'N/A'}\nPassword: ${student?.password || 'Not set'}\nLink: ${window.location.origin}/login`
+    );
+    return `https://wa.me/${waPhone}?text=${msg}`;
+  })();
+
   const renderCalendar = (type = 'tuition') => {
     if (!selectedMonth || !stats || !stats.records) return null;
 
@@ -693,10 +710,24 @@ export default function StudentView() {
                 </div>
                 <h3 className="text-xs font-bold text-zinc-900 dark:text-white">App Login Credentials</h3>
               </div>
-              <Button size="sm" variant="ghost" onClick={copyCredentials} className="text-[11px] h-7 px-2 flex items-center gap-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
-                {copiedKey ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
-                <span>{copiedKey ? 'Copied' : 'Copy'}</span>
-              </Button>
+              <div className="flex items-center gap-1.5">
+                {shareCredentialsUrl && (
+                  <a
+                    href={shareCredentialsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition-colors"
+                    title="Share login on WhatsApp"
+                  >
+                    <MessageCircle className="w-3 h-3" />
+                    <span>Share</span>
+                  </a>
+                )}
+                <Button size="sm" variant="ghost" onClick={copyCredentials} className="text-[11px] h-7 px-2 flex items-center gap-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+                  {copiedKey ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedKey ? 'Copied' : 'Copy'}</span>
+                </Button>
+              </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">
@@ -710,6 +741,90 @@ export default function StudentView() {
               </div>
             </div>
           </div>
+
+          {/* 30-Day Attendance Heatmap + Share Monthly Report */}
+          {(() => {
+            const recordMap = new Map();
+            (stats?.records || []).forEach((rec) => {
+              if (!rec?.date) return;
+              const dKey = String(rec.date).split('T')[0];
+              recordMap.set(dKey, String(rec.status || '').toLowerCase());
+            });
+            const last30 = [];
+            for (let i = 29; i >= 0; i--) {
+              const d = new Date();
+              d.setDate(d.getDate() - i);
+              const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+              last30.push({
+                key,
+                label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+                status: recordMap.get(key) || 'none',
+              });
+            }
+            const present30 = last30.filter((x) => x.status === 'present').length;
+            const absent30 = last30.filter((x) => x.status === 'absent').length;
+            const marked30 = present30 + absent30;
+            const pct30 = marked30 > 0 ? Math.round((present30 / marked30) * 100) : (student?.attendance || 0);
+            const rawPhone = String(student?.parentPhone || student?.phone || '').replace(/[^0-9]/g, '');
+            const waPhone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+            const tuitionName = (() => {
+              try {
+                return JSON.parse(localStorage.getItem('tutorProfile') || '{}').tuitionName || 'our Tuition';
+              } catch {
+                return 'our Tuition';
+              }
+            })();
+            const reportText = encodeURIComponent(
+              `Monthly Progress Report — ${tuitionName}\nStudent: ${student?.name || 'Student'}\nBatch: ${student?.batchName || 'General'}\nAttendance (Last 30 days): ${pct30}% (${present30} Present / ${absent30} Absent)\nFee Status: ${student?.feeStatus || 'Pending'}\nMonthly Fee: ₹${student?.monthlyFee || student?.fees || 0}`
+            );
+            const reportUrl = waPhone ? `https://wa.me/${waPhone}?text=${reportText}` : '';
+
+            return (
+              <div className="surface-card rounded-[20px] p-4 shadow-sm space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight">
+                      Last 30 Days Attendance
+                    </h3>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">{present30} Present</span>
+                      {' · '}
+                      <span className="text-rose-500 dark:text-rose-400 font-bold">{absent30} Absent</span>
+                      {' · '}
+                      <span className="font-bold text-zinc-700 dark:text-zinc-200">{pct30}%</span>
+                    </p>
+                  </div>
+                  {reportUrl && (
+                    <a
+                      href={reportUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all whitespace-nowrap"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Share Report</span>
+                    </a>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-10 gap-1.5">
+                  {last30.map((day) => (
+                    <div
+                      key={day.key}
+                      title={`${day.label}: ${day.status === 'none' ? 'No record' : day.status}`}
+                      className={`h-4 rounded-md transition-transform hover:scale-110 ${
+                        day.status === 'present'
+                          ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.45)]'
+                          : day.status === 'absent'
+                            ? 'bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.45)]'
+                            : 'bg-zinc-200/80 dark:bg-white/[0.06]'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Detailed Info Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

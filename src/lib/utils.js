@@ -29,3 +29,21 @@ export function formatRelativeTime(dateInput) {
   if (diffDay < 7) return `${diffDay}d ago`;
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
+
+const BATCH_ACCENTS = [
+  { dot: "bg-red-500", text: "text-red-500 dark:text-rose-400", bg: "bg-red-500/10", border: "border-red-500/25" },
+  { dot: "bg-blue-500", text: "text-blue-500 dark:text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/25" },
+  { dot: "bg-emerald-500", text: "text-emerald-500 dark:text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25" },
+  { dot: "bg-amber-500", text: "text-amber-500 dark:text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
+  { dot: "bg-purple-500", text: "text-purple-500 dark:text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/25" },
+  { dot: "bg-cyan-500", text: "text-cyan-500 dark:text-cyan-400", bg: "bg-cyan-500/10", border: "border-cyan-500/25" },
+];
+
+export function getBatchAccent(name = "") {
+  const str = String(name || "General");
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return BATCH_ACCENTS[hash % BATCH_ACCENTS.length];
+}

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { useTheme } from '../context/ThemeContext';
+import { MobileHeaderActions } from '../components/layout/MobileHeader';
+import { getBatchAccent } from '../lib/utils';
 import { Card, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Avatar } from '../components/ui/Avatar';
@@ -198,54 +200,27 @@ export default function Attendance() {
       <div className="md:hidden space-y-4 pb-28">
 
         {/* 1. Mobile Top Header Bar */}
-        <div className="flex items-center justify-between pt-1">
-          <div className="flex items-center space-x-3">
+        <div className="flex items-center justify-between pt-1 relative z-40">
+          <div className="flex items-center space-x-3 min-w-0">
             <button
               type="button"
               onClick={() => navigate('/dashboard', { replace: true })}
-              className="w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center text-zinc-900 dark:text-white shadow-sm active:scale-95 transition-all"
+              className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#141824]/90 border border-zinc-200/80 dark:border-white/[0.09] flex items-center justify-center text-zinc-900 dark:text-white shadow-sm active:scale-90 transition-all flex-shrink-0"
               title="Back to Dashboard"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4.5 h-4.5 stroke-[2.2]" />
             </button>
-            <div>
-              <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-none">
+            <div className="min-w-0">
+              <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-none truncate">
                 Attendance
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-none">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-none truncate">
                 Track and manage attendance
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300 shadow-sm active:scale-95 transition-all"
-              title="Toggle Theme"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4.5 h-4.5 text-amber-400" />
-              ) : (
-                <Moon className="w-4.5 h-4.5 text-zinc-700" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/notifications')}
-              className="relative w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300 shadow-sm active:scale-95 transition-all"
-              title="Notifications"
-            >
-              <Bell className="w-4.5 h-4.5 stroke-[2]" />
-              {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[9px] font-extrabold text-white bg-red-600 rounded-full border-2 border-white dark:border-zinc-900 shadow-sm">
-                  {unreadNotificationsCount}
-                </span>
-              )}
-            </button>
-          </div>
+          <MobileHeaderActions />
         </div>
 
         {/* 2. Attendance Actions Row */}
@@ -276,8 +251,9 @@ export default function Attendance() {
           {/* Batch Selector Dropdown */}
           <div className="relative">
             <div className="w-full bg-zinc-50 dark:bg-[#0c0f17] border border-zinc-200/60 dark:border-zinc-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-              <span className="text-xs font-bold text-zinc-900 dark:text-zinc-200 truncate">
-                {batches.find(b => b.id === selectedBatch)?.name || 'Select Batch'}
+              <span className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-zinc-200 truncate">
+                <span className={`w-2 h-2 rounded-full flex-shrink-0 ${getBatchAccent(batches.find(b => b.id === selectedBatch)?.name).dot}`} />
+                <span className="truncate">{batches.find(b => b.id === selectedBatch)?.name || 'Select Batch'}</span>
               </span>
               <ChevronDown className="w-4 h-4 text-zinc-400 pointer-events-none flex-shrink-0" />
             </div>

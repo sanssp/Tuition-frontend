@@ -252,9 +252,10 @@ export default function Fees() {
           <button
             type="button"
             onClick={() => navigate("/dashboard", { replace: true })}
-            className="w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center text-zinc-900 dark:text-white shadow-sm active:scale-95 transition-all"
+            className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#141824]/90 border border-zinc-200/80 dark:border-white/[0.09] flex items-center justify-center text-zinc-900 dark:text-white shadow-sm active:scale-90 transition-all"
+            title="Back to Dashboard"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4.5 h-4.5 stroke-[2.2]" />
           </button>
           <div>
             <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-none">

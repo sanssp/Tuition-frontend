@@ -7,7 +7,7 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import './calendar.css';
 import './calendar-agenda.css';
 import { useData } from '../context/DataContext';
-import { toLocalDateStr } from '../lib/utils';
+import { toLocalDateStr, getBatchAccent } from '../lib/utils';
 import { 
   Plus, 
   X, 
@@ -316,6 +316,15 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                               Today
                             </span>
                           )}
+                          {!isTodayDate && (() => {
+                            const tmr = new Date();
+                            tmr.setDate(tmr.getDate() + 1);
+                            return toLocalDateStr(classDate) === toLocalDateStr(tmr);
+                          })() && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold uppercase tracking-wider">
+                              Tomorrow
+                            </span>
+                          )}
                           {cls.status === 'Cancelled' && (
                             <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 text-[10px] font-bold uppercase">
                               Cancelled
@@ -364,7 +373,7 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                   {/* Batch Identity Footer Bar */}
                   <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                      <div className={`w-6 h-6 rounded-lg ${getBatchAccent(batchName).bg} ${getBatchAccent(batchName).text} flex items-center justify-center text-xs font-bold flex-shrink-0`}>
                         <Users className="w-3 h-3" />
                       </div>
                       <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 truncate">

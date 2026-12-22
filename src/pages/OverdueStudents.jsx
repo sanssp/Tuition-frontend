@@ -13,6 +13,7 @@ import {
   AlertCircle,
   Receipt,
   Users,
+  X,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { CollectPaymentModal } from "../components/fees/CollectPaymentModal";
@@ -36,6 +37,8 @@ export default function OverdueStudents() {
   const [selectedBatch, setSelectedBatch] = useState("All");
   const [collectingStudent, setCollectingStudent] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bulkRemindOpen, setBulkRemindOpen] = useState(false);
+  const [bulkIndex, setBulkIndex] = useState(0);
 
   // Filter overdue students
   const filteredOverdue = useMemo(() => {
@@ -211,6 +214,28 @@ export default function OverdueStudents() {
         ))}
       </div>
 
+      {/* Bulk Reminder Trigger Bar */}
+      {filteredOverdue.some((s) => s.parentPhone || s.phone) && (
+        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/8 border border-emerald-500/20">
+          <div className="flex items-center gap-2 min-w-0">
+            <MessageCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+            <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200 truncate">
+              Send fee reminders in 1 flow
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setBulkIndex(0);
+              setBulkRemindOpen(true);
+            }}
+            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold whitespace-nowrap transition-all cursor-pointer"
+          >
+            Remind All ({filteredOverdue.filter((s) => s.parentPhone || s.phone).length})
+          </button>
+        </div>
+      )}
+
       {/* Defaulter Student List */}
       {filteredOverdue.length === 0 ? (
         <div className="p-10 text-center bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl rounded-2xl border border-zinc-200/60 dark:border-zinc-800/60 my-4">
@@ -366,6 +391,102 @@ export default function OverdueStudents() {
           isSubmitting={isSubmitting}
         />
       )}
+
+      {/* Bulk Fee Reminder Stepper Bottom Sheet */}
+      {bulkRemindOpen && (() => {
+        const remindList = filteredOverdue.filter((s) => s.parentPhone || s.phone);
+        const current = remindList[bulkIndex];
+        if (!current) {
+          return null;
+        }
+        const dueAmt = Math.abs(
+          current.feeStatus?.pendingAmount ||
+            current.feeStatus?.balance ||
+            current.fees ||
+            0
+        );
+        const waUrl = getWhatsAppLink(current, dueAmt);
+        const isLast = bulkIndex >= remindList.length - 1;
+        return (
+          <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
+            <div
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => setBulkRemindOpen(false)}
+            />
+            <div className="relative w-full sm:max-w-md bg-white dark:bg-[#121622] rounded-t-3xl sm:rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 space-y-4">
+              <div className="sm:hidden flex justify-center -mt-2 pb-1">
+                <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+              </div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    Bulk Reminder • {bulkIndex + 1} of {remindList.length}
+                  </span>
+                  <h3 className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white mt-0.5">
+                    {current.name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBulkRemindOpen(false)}
+                  className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 flex items-center justify-center"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+                  style={{ width: `${Math.round(((bulkIndex + 1) / remindList.length) * 100)}%` }}
+                />
+              </div>
+
+              <div className="surface-elevated rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">
+                    Pending Due
+                  </span>
+                  <span className="text-xl font-heading font-black text-rose-500 dark:text-rose-400">
+                    ₹{dueAmt.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <span className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-300">
+                  {current.parentPhone || current.phone}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isLast) setBulkRemindOpen(false);
+                    else setBulkIndex((i) => i + 1);
+                  }}
+                  className="px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold text-xs active:scale-95 transition-all cursor-pointer"
+                >
+                  {isLast ? "Close" : "Skip"}
+                </button>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    setTimeout(() => {
+                      if (isLast) setBulkRemindOpen(false);
+                      else setBulkIndex((i) => i + 1);
+                    }, 350);
+                  }}
+                  className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition-all"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{isLast ? "Send & Finish" : "Send on WhatsApp →"}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

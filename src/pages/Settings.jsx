@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useData } from '../context/DataContext';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
+import { MobileHeaderActions } from '../components/layout/MobileHeader';
 import { 
   ArrowLeft, 
   Sun, 
@@ -145,52 +146,26 @@ export default function Settings() {
       {/* ========================================================================= */}
       {/* 1. TOP MOBILE APP HEADER */}
       {/* ========================================================================= */}
-      <div className="flex items-center justify-between relative z-10 pt-1 px-0.5">
+      <div className="flex items-center justify-between relative z-40 pt-1 px-0.5">
         <div className="flex items-center space-x-3 min-w-0">
           <button
             onClick={() => navigate('/dashboard', { replace: true })}
-            className="w-10 h-10 rounded-2xl bg-white dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:text-red-500 active:scale-95 transition-all cursor-pointer flex-shrink-0"
+            className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#141824]/90 border border-zinc-200/80 dark:border-white/[0.09] shadow-sm flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:text-red-500 active:scale-90 transition-all cursor-pointer flex-shrink-0"
             title="Back to Dashboard"
           >
-            <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+            <ArrowLeft className="w-4.5 h-4.5 stroke-[2.2]" />
           </button>
           <div className="min-w-0 truncate">
             <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-tight truncate">
               Profile & Settings
             </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-none mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-none mt-0.5 truncate">
               Manage your account and preferences
             </p>
           </div>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex items-center space-x-2 flex-shrink-0">
-          <button
-            onClick={toggleTheme}
-            className="w-10 h-10 rounded-2xl bg-white dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-red-500 active:scale-95 transition-all cursor-pointer"
-            title="Toggle Theme"
-          >
-            {theme === "dark" ? (
-              <Sun className="w-4.5 h-4.5 text-amber-400 stroke-[2] drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" />
-            ) : (
-              <Moon className="w-4.5 h-4.5 text-zinc-700 stroke-[2]" />
-            )}
-          </button>
-
-          <button
-            onClick={() => navigate('/notifications')}
-            className="relative w-10 h-10 rounded-2xl bg-white dark:bg-[#101420] border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:text-red-500 active:scale-95 transition-all cursor-pointer"
-            title="Notifications"
-          >
-            <Bell className="w-4.5 h-4.5 stroke-[2]" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[9px] font-extrabold text-white bg-red-600 rounded-full border-2 border-white dark:border-zinc-900 shadow-sm">
-                {unreadCount}
-              </span>
-            )}
-          </button>
-        </div>
+        <MobileHeaderActions />
       </div>
 
       {/* ========================================================================= */}

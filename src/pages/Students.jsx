@@ -248,10 +248,10 @@ export default function Students() {
           <div className="flex items-center space-x-3 min-w-0">
             <button
               onClick={() => navigate("/dashboard", { replace: true })}
-              className="w-10 h-10 rounded-2xl bg-white dark:bg-[#121622] border border-zinc-200/80 dark:border-zinc-800 shadow-sm flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:text-red-500 active:scale-90 transition-all cursor-pointer flex-shrink-0"
+              className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#141824]/90 border border-zinc-200/80 dark:border-white/[0.09] shadow-sm flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:text-red-500 active:scale-90 transition-all cursor-pointer flex-shrink-0"
               title="Back to Dashboard"
             >
-              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+              <ArrowLeft className="w-4.5 h-4.5 stroke-[2.2]" />
             </button>
             <div className="min-w-0 truncate">
               <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-tight truncate">
@@ -448,10 +448,21 @@ export default function Students() {
 
                   {/* Right: Actions */}
                   <div className="flex items-center gap-1.5 flex-shrink-0">
+                    {student.phone && (
+                      <a
+                        href={`tel:${String(student.phone).replace(/[^0-9+]/g, "")}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors active:scale-95"
+                        title={`Call ${student.name}`}
+                      >
+                        <Phone className="w-4 h-4" />
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => navigate(`/students/${student.id}`)}
                       className="p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors active:scale-95"
+                      title="View Student"
                     >
                       <Eye className="w-4 h-4" />
                     </button>
@@ -459,6 +470,7 @@ export default function Students() {
                       type="button"
                       onClick={() => handleOpenModal(student)}
                       className="p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 text-blue-600 dark:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors active:scale-95"
+                      title="Edit Student"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
@@ -466,6 +478,7 @@ export default function Students() {
                       type="button"
                       onClick={() => handleDelete(student.id)}
                       className="p-2 rounded-xl bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors active:scale-95"
+                      title="Delete Student"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

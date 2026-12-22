@@ -8,14 +8,34 @@
 @custom-variant dark (&:is(.dark, .dark *));
 
 @layer base {
+  :root {
+    --surface-base: #f9fafb;
+    --surface-card: #ffffff;
+    --surface-elevated: #f4f4f5;
+    --border-subtle: rgba(228, 228, 231, 0.85);
+  }
   html {
     color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
   html.dark {
     color-scheme: dark;
+    --surface-base: #07090f;
+    --surface-card: #121622;
+    --surface-elevated: #181d2a;
+    --border-subtle: rgba(255, 255, 255, 0.08);
   }
   body {
     @apply bg-gray-50 dark:bg-[#030303] text-zinc-700 dark:text-zinc-300 antialiased selection:bg-red-500/30 selection:text-white min-h-screen relative overflow-x-hidden;
+    overscroll-behavior-y: none;
+  }
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid rgba(239, 68, 68, 0.55);
+    outline-offset: 2px;
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -26,6 +46,32 @@
 @layer utilities {
   .dark .text-glow {
     text-shadow: 0 0 20px rgba(220, 38, 38, 0.5);
+  }
+  .surface-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+  }
+  .surface-elevated {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+  }
+  .press-scale {
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease;
+  }
+  .press-scale:active {
+    transform: scale(0.975);
+  }
+}
+
+/* Slightly boost muted micro-label readability in dark mode for outdoor mobile use */
+.dark .text-zinc-500 {
+  color: rgb(161 161 170 / 0.92);
+}
+
+/* Minimum readable size floor for micro badges on mobile */
+@media (max-width: 767px) {
+  .text-\[9px\] {
+    font-size: 10.5px;
   }
 }
 

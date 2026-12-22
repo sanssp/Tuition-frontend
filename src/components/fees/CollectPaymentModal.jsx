@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { X, Check, IndianRupee } from 'lucide-react';
+import { X, Check, IndianRupee, MessageCircle } from 'lucide-react';
 import { format, isValid } from 'date-fns';
 
 function getInitials(name) {
@@ -93,6 +93,19 @@ export function CollectPaymentModal({ student, onConfirm, onSubmit, onClose, isS
   };
 
   const parsedAmount = Number(amount) || 0;
+  const contactPhone = (student.parentPhone || student.phone || '').replace(/[^0-9]/g, '');
+  const whatsappPhone = contactPhone.length === 10 ? `91${contactPhone}` : contactPhone;
+  const tuitionName = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('tutorProfile') || '{}').tuitionName || 'Tuition';
+    } catch {
+      return 'Tuition';
+    }
+  })();
+  const receiptText = encodeURIComponent(
+    `Hello! Payment received ✅\nStudent: ${student.name || 'Student'}\nAmount: ₹${parsedAmount.toLocaleString('en-IN')}\nMonth: ${selectedFeeMonth}\nMode: ${paymentMode.toUpperCase()}\nThank you — ${tuitionName}`
+  );
+  const whatsappReceiptUrl = whatsappPhone ? `https://wa.me/${whatsappPhone}?text=${receiptText}` : '';
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center mb-14 sm:mb-0">
@@ -240,23 +253,35 @@ export function CollectPaymentModal({ student, onConfirm, onSubmit, onClose, isS
             </div>
           </div>
 
-          {/* Sticky Footer Confirm Button */}
-          <div className="p-3.5 sm:p-4 bg-white dark:bg-zinc-900 border-t border-zinc-200/80 dark:border-zinc-800 flex-shrink-0">
+          {/* Sticky Footer Confirm Button + WhatsApp Receipt */}
+          <div className="p-3.5 sm:p-4 bg-white dark:bg-zinc-900 border-t border-zinc-200/80 dark:border-zinc-800 flex-shrink-0 flex items-center gap-2">
             <button
               type="submit"
               onClick={handleSubmit}
               disabled={!parsedAmount || parsedAmount <= 0 || isSubmitting}
-              className="w-full py-3 sm:py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] transition-all text-white text-sm sm:text-base font-bold shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
+              className="flex-1 py-3 sm:py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] transition-all text-white text-sm sm:text-base font-bold shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <span>Recording...</span>
               ) : (
                 <>
                   <Check className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span>Confirm Payment · ₹{parsedAmount.toLocaleString('en-IN')}</span>
+                  <span>Confirm · ₹{parsedAmount.toLocaleString('en-IN')}</span>
                 </>
               )}
             </button>
+            {whatsappReceiptUrl && parsedAmount > 0 && (
+              <a
+                href={whatsappReceiptUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-12 px-3.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all flex items-center justify-center gap-1.5 flex-shrink-0 font-bold text-xs"
+                title="Share Receipt on WhatsApp"
+              >
+                <MessageCircle className="w-4.5 h-4.5" />
+                <span className="hidden sm:inline">Receipt</span>
+              </a>
+            )}
           </div>
         </form>
       </div>
