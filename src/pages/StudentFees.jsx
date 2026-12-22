@@ -226,7 +226,7 @@ export default function StudentFees() {
       )}
 
       {/* 1. Mobile App Fee Summary Card */}
-      <div className="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 dark:from-zinc-950 dark:to-black text-white rounded-2xl p-4 sm:p-5 border border-zinc-800 shadow-xl space-y-3">
+      <div className="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 dark:from-zinc-950 dark:to-black text-white rounded-3xl p-4 sm:p-5 border border-zinc-800 border-t-white/15 shadow-xl space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl">
@@ -301,6 +301,52 @@ export default function StudentFees() {
           </div>
         </div>
       </div>
+
+      {/* 1.5 Visual 6-Month Fee Dot Timeline */}
+      {feeTimeline.nodes.length > 0 && (
+        <div className="surface-card rounded-3xl p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight">
+              Recent Payment Streak
+            </h3>
+            <div className="flex items-center gap-2.5 text-[10px] font-bold text-zinc-500 dark:text-zinc-400">
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Paid</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" /> Partial</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500" /> Due</span>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            {feeTimeline.nodes.slice(0, 6).reverse().map((node) => {
+              const isPaid = node.status === 'Paid';
+              const isPartial = node.status === 'Partial';
+              const monthLabel = node.monthShort.split(' ')[0];
+              return (
+                <div key={node.mKey} className="flex flex-col items-center gap-1.5 flex-1">
+                  <div
+                    className={`w-7 h-7 rounded-full flex items-center justify-center border transition-transform hover:scale-110 ${
+                      isPaid
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.28)]'
+                        : isPartial
+                          ? 'bg-amber-500/15 border-amber-500/40 text-amber-500'
+                          : 'bg-rose-500/15 border-rose-500/40 text-rose-500'
+                    }`}
+                    title={`${node.monthName}: ${node.status}`}
+                  >
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full ${
+                        isPaid ? 'bg-emerald-500' : isPartial ? 'bg-amber-500' : 'bg-rose-500'
+                      }`}
+                    />
+                  </div>
+                  <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400">
+                    {monthLabel}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* 2. Fee Schedule Timeline */}
       <Card className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-2xs overflow-hidden rounded-2xl">

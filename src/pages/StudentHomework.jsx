@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { studentApi } from '../lib/api';
+import { useStudentData } from '../context/StudentDataContext';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { 
@@ -16,22 +17,20 @@ import { HomeworkSkeleton } from '../components/ui/Skeleton';
 
 export default function StudentHomework() {
   const navigate = useNavigate();
+  const { getCached, fetchStudentDashboard } = useStudentData();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTuitionId = searchParams.get('tuitionId');
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(() => getCached(selectedTuitionId));
+  const [loading, setLoading] = useState(() => !getCached(selectedTuitionId));
   const [error, setError] = useState('');
   const [viewingImage, setViewingImage] = useState(null);
   
   useEffect(() => {
-    const fetchDashboard = async () => {
+    const loadHomework = async () => {
       try {
-        setLoading(true);
-        const url = selectedTuitionId 
-          ? `/student-auth/dashboard?tuitionId=${selectedTuitionId}`
-          : `/student-auth/dashboard`;
-        const response = await studentApi.get(url);
-        setData(response.data);
+        if (!getCached(selectedTuitionId)) setLoading(true);
+        const resData = await fetchStudentDashboard(selectedTuitionId);
+        setData(resData);
       } catch (err) {
         setError(err.response?.data?.message || 'Failed to fetch homework');
       } finally {
@@ -39,8 +38,8 @@ export default function StudentHomework() {
       }
     };
 
-    fetchDashboard();
-  }, [selectedTuitionId]);
+    loadHomework();
+  }, [selectedTuitionId, getCached, fetchStudentDashboard]);
 
   const handleSelectTuition = (tuitionId) => {
     setSearchParams(tuitionId ? { tuitionId } : {}, { replace: true });
@@ -161,6 +160,39 @@ export default function StudentHomework() {
                       Due: {task.dueDate ? new Date(task.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'No due date'}
                     </span>
                   </div>
+                  {task.dueDate && (() => {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const due = new Date(task.dueDate);
+                    due.setHours(0, 0, 0, 0);
+                    const diffDays = Math.round((due.getTime() - today.getTime()) / 86400000);
+                    if (diffDays < 0) {
+                      return (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+                          Overdue
+                        </span>
+                      );
+                    }
+                    if (diffDays === 0) {
+                      return (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 animate-pulse">
+                          Due Today
+                        </span>
+                      );
+                    }
+                    if (diffDays === 1) {
+                      return (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                          Tomorrow
+                        </span>
+                      );
+                    }
+                    return (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300">
+                        In {diffDays}d
+                      </span>
+                    );
+                  })()}
                 </div>
               </Card>
             );

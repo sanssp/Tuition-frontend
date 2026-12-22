@@ -5,6 +5,7 @@ import { useData } from '../context/DataContext';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { MobileHeaderActions } from '../components/layout/MobileHeader';
 import { useFeedback } from '../context/FeedbackContext';
+import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
 import { 
   ArrowLeft, 
   Sun, 
@@ -678,21 +679,22 @@ export default function Settings() {
                 />
               </div>
 
-              <div className="pt-4 pb-2 sm:pb-0 flex gap-3">
+              <div className="pt-4 pb-2 sm:pb-0 flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="flex-1 rounded-2xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer active:scale-95"
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
+                <SwipeToConfirm
+                  variant="red"
+                  label="Slide to Save Profile"
+                  loadingLabel="Saving..."
+                  confirmedLabel="Saved!"
                   disabled={isSavingProfile}
-                  className="flex-1 rounded-2xl bg-red-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/30 hover:bg-red-500 transition-all disabled:opacity-50 cursor-pointer active:scale-95"
-                >
-                  {isSavingProfile ? 'Saving...' : 'Save Profile'}
-                </button>
+                  isLoading={isSavingProfile}
+                />
               </div>
             </form>
           </div>
@@ -729,21 +731,21 @@ export default function Settings() {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-3 flex gap-3">
+              <div className="pt-3 flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsLogoutModalOpen(false)}
-                  className="flex-1 rounded-2xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer active:scale-95"
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   Cancel
                 </button>
-                <button
-                  type="button"
-                  onClick={confirmLogout}
-                  className="flex-1 rounded-2xl bg-red-600 hover:bg-red-500 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-red-600/30 transition-all cursor-pointer active:scale-95"
-                >
-                  Yes, Log Out
-                </button>
+                <SwipeToConfirm
+                  variant="red"
+                  label="Slide to Log Out"
+                  loadingLabel="Logging out..."
+                  confirmedLabel="Logged Out!"
+                  onConfirm={confirmLogout}
+                />
               </div>
             </div>
           </div>

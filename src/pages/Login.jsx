@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { SwipeToConfirm } from "../components/ui/SwipeToConfirm";
 import { 
   GraduationCap, 
   Mail, 
@@ -19,10 +20,12 @@ import {
 } from "lucide-react";
 import api from "../lib/api";
 import { useData } from "../context/DataContext";
+import { useFeedback } from "../context/FeedbackContext";
 
 export default function Login() {
   const navigate = useNavigate();
   const { refreshData } = useData();
+  const { toast } = useFeedback();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -55,6 +58,7 @@ export default function Login() {
           newPassword: password,
         });
         setSuccess("Password changed successfully! You can now sign in.");
+        toast.success("Password updated! Sign in now.");
         setIsResetMode(false);
       } else {
         if (isStudentLogin) {
@@ -65,20 +69,23 @@ export default function Login() {
           });
           localStorage.setItem("studentToken", data.token);
           localStorage.setItem("studentProfile", JSON.stringify(data));
+          toast.success(`Welcome back, ${data?.name?.split(" ")[0] || "Student"}!`);
           navigate("/student/dashboard");
         } else {
           const { data } = await api.post("/auth/login", { email, password });
           localStorage.setItem("tutorToken", data.token);
           localStorage.setItem("tutorProfile", JSON.stringify(data));
           await refreshData();
+          toast.success(`Welcome back, ${data?.name?.split(" ")[0] || "Tutor"}!`);
           navigate("/dashboard");
         }
       }
     } catch (err) {
-      setError(
+      const msg =
         err.response?.data?.message ||
-          (isResetMode ? "Failed to reset password" : "Invalid credentials. Please try again."),
-      );
+        (isResetMode ? "Failed to reset password" : "Invalid credentials. Please try again.");
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
@@ -330,24 +337,27 @@ export default function Login() {
                 </div>
               )}
 
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full h-12 bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-sm rounded-xl shadow-lg shadow-red-600/30 hover:shadow-red-600/50 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <div className="flex items-center space-x-2">
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>{isResetMode ? "Updating Password..." : "Authenticating..."}</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center space-x-1.5">
-                    <span>{isResetMode ? "Update Password" : isStudentLogin ? "Sign In to Student Portal" : "Sign In to Tutor Portal"}</span>
-                    <ArrowRight size={16} />
-                  </div>
-                )}
-              </button>
+              {/* Submit Slider */}
+              <div className="flex">
+                <SwipeToConfirm
+                  variant="red"
+                  label={
+                    isResetMode
+                      ? "Slide to Update Password"
+                      : isStudentLogin
+                        ? "Slide to Sign In"
+                        : "Slide to Sign In"
+                  }
+                  loadingLabel={
+                    isResetMode ? "Updating..." : "Authenticating..."
+                  }
+                  confirmedLabel={
+                    isResetMode ? "Updated!" : "Signing In!"
+                  }
+                  disabled={isLoading}
+                  isLoading={isLoading}
+                />
+              </div>
 
               {/* Reset Password Cancel Option */}
               {isResetMode && (

@@ -7,6 +7,7 @@ import { getBatchAccent } from '../lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
+import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
 import { Input } from '../components/ui/Input';
 import api from '../lib/api';
 import { 
@@ -821,21 +822,22 @@ export default function Homework() {
                 )}
               </div>
 
-              <div className="pt-3 flex gap-3">
+              <div className="pt-4 flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
+                <SwipeToConfirm
+                  variant="red"
+                  label="Slide to Assign"
+                  loadingLabel="Assigning..."
+                  confirmedLabel="Assigned!"
                   disabled={isSubmitting}
-                  className="flex-1 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-red-500 transition-all disabled:opacity-50"
-                >
-                  {isSubmitting ? 'Assigning...' : 'Assign Homework'}
-                </button>
+                  isLoading={isSubmitting}
+                />
               </div>
             </form>
           </div>

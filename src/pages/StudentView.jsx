@@ -6,6 +6,7 @@ import { useFeedback } from '../context/FeedbackContext';
 import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { StudentViewSkeleton } from '../components/ui/Skeleton';
 import { getStudentBillingCycle } from '../lib/feeCycles';
@@ -27,6 +28,7 @@ import {
   Trash2,
   ChevronRight,
   MessageSquare,
+  MessageCircle,
   Send,
   Printer,
   Copy,
@@ -70,6 +72,11 @@ export default function StudentView() {
   }, [students, student]);
 
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'fees'); // Default to 'fees' tab
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam) setActiveTab(tabParam);
+  }, [searchParams]);
   const [stats, setStats] = useState(null);
   const [isStatsLoading, setIsStatsLoading] = useState(true);
   const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
@@ -467,7 +474,7 @@ export default function StudentView() {
 
 
   const copyCredentials = () => {
-    const text = `Login ID: ${student.phone || student.email}\nPassword: ${student.password || 'Not set'}`;
+    const text = `Login Email: ${student.email || student.phone}\nPassword: ${student.password || 'Not set'}`;
     navigator.clipboard.writeText(text);
     setCopiedKey(true);
     setTimeout(() => setCopiedKey(false), 2000);
@@ -485,7 +492,7 @@ export default function StudentView() {
       }
     })();
     const msg = encodeURIComponent(
-      `Hello! Here are the Student Portal login details for ${student?.name || 'Student'} (${tuitionName}):\nLogin ID: ${student?.phone || student?.email || 'N/A'}\nPassword: ${student?.password || 'Not set'}\nLink: ${window.location.origin}/login`
+      `Hello! Here are the Student Portal login details for ${student?.name || 'Student'} (${tuitionName}):\nEmail: ${student?.email || student?.phone || 'N/A'}\nPassword: ${student?.password || 'Not set'}\nLink: ${window.location.origin}/login`
     );
     return `https://wa.me/${waPhone}?text=${msg}`;
   })();
@@ -741,9 +748,9 @@ export default function StudentView() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">
-              <div className="flex-1 bg-white dark:bg-zinc-900 p-2.5 rounded-xl border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-between">
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Login ID</span>
-                <span className="text-xs font-mono font-bold text-zinc-900 dark:text-white">{student.phone || student.email || 'N/A'}</span>
+              <div className="flex-1 bg-white dark:bg-zinc-900 p-2.5 rounded-xl border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-between gap-2 min-w-0">
+                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex-shrink-0">Email</span>
+                <span className="text-xs font-mono font-bold text-zinc-900 dark:text-white truncate">{student.email || student.phone || 'N/A'}</span>
               </div>
               <div className="flex-1 bg-white dark:bg-zinc-900 p-2.5 rounded-xl border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-between">
                 <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Password</span>
@@ -1574,11 +1581,22 @@ export default function StudentView() {
                 />
               </div>
 
-              <div className="pt-4 flex gap-3">
-                <Button type="button" variant="outline" className="flex-1" onClick={() => setIsEditModalOpen(false)}>Cancel</Button>
-                <Button type="submit" disabled={isSavingEdit} className="flex-1">
-                  {isSavingEdit ? 'Saving...' : 'Save Changes'}
-                </Button>
+              <div className="pt-4 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  Cancel
+                </button>
+                <SwipeToConfirm
+                  variant="red"
+                  label="Slide to Save Changes"
+                  loadingLabel="Saving..."
+                  confirmedLabel="Saved!"
+                  disabled={isSavingEdit}
+                  isLoading={isSavingEdit}
+                />
               </div>
             </form>
           </div>
@@ -1658,11 +1676,22 @@ export default function StudentView() {
                 />
               </div>
 
-              <div className="pt-4 flex gap-3">
-                <Button type="button" variant="outline" className="flex-1" onClick={() => setIsPayModalOpen(false)}>Cancel</Button>
-                <Button type="submit" disabled={isRecordingPayment || !paymentAmount} className="flex-1 bg-red-600 hover:bg-red-500">
-                  {isRecordingPayment ? 'Recording...' : `Add Payment (+₹${paymentAmount || 0})`}
-                </Button>
+              <div className="pt-4 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsPayModalOpen(false)}
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  Cancel
+                </button>
+                <SwipeToConfirm
+                  variant="emerald"
+                  label={`Slide to Pay ₹${paymentAmount || 0}`}
+                  loadingLabel="Recording..."
+                  confirmedLabel="Recorded!"
+                  disabled={isRecordingPayment || !paymentAmount}
+                  isLoading={isRecordingPayment}
+                />
               </div>
             </form>
           </div>

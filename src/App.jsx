@@ -10,6 +10,7 @@ import { DataProvider } from "./context/DataContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { FeedbackProvider } from "./context/FeedbackContext";
+import { StudentDataProvider } from "./context/StudentDataContext";
 import { GoogleTranslateEngine } from "./components/common/GoogleTranslateEngine";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
 import { StudentLayout } from "./components/layout/StudentLayout";
@@ -67,6 +68,7 @@ function App() {
     <ThemeProvider>
       <LanguageProvider>
         <FeedbackProvider>
+          <StudentDataProvider>
         <GoogleTranslateEngine />
         <DataProvider>
         <Router>
@@ -134,6 +136,7 @@ function App() {
           </Suspense>
         </Router>
       </DataProvider>
+          </StudentDataProvider>
       </FeedbackProvider>
       </LanguageProvider>
     </ThemeProvider>

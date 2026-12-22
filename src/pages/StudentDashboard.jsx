@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { studentApi } from "../lib/api";
+import { useStudentData } from "../context/StudentDataContext";
 import { getStudentBillingCycle } from "../lib/feeCycles";
 import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
@@ -28,49 +29,54 @@ import { StudentDashboardSkeleton } from "../components/ui/Skeleton";
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
+  const { getCached, fetchStudentDashboard } = useStudentData();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTuitionId = searchParams.get("tuitionId");
+  const [data, setData] = useState(() => getCached(selectedTuitionId));
+  const [loading, setLoading] = useState(() => !getCached(selectedTuitionId));
+  const [error, setError] = useState("");
+
   const [viewingImage, setViewingImage] = useState(null);
+  const [nowTs, setNowTs] = useState(() => Date.now());
 
   useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        setLoading(true);
-        const url = selectedTuitionId
-          ? `/student-auth/dashboard?tuitionId=${selectedTuitionId}`
-          : `/student-auth/dashboard`;
-        const response = await studentApi.get(url);
-        setData(response.data);
+    const id = setInterval(() => setNowTs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
-        // Keep local storage tuitions in sync
-        if (response.data.tuitions) {
-          const profile = JSON.parse(
-            localStorage.getItem("studentProfile") || "{}",
-          );
-          profile.tuitions = response.data.tuitions;
-          localStorage.setItem("studentProfile", JSON.stringify(profile));
-        }
-      } catch (err) {
-        setError(
-          err.response?.data?.message || "Failed to fetch dashboard data",
+  const loadDashboard = async (force = false) => {
+    try {
+      if (force || !getCached(selectedTuitionId)) setLoading(true);
+      setError("");
+      const resData = await fetchStudentDashboard(selectedTuitionId, { force });
+      setData(resData);
+
+      // Keep local storage tuitions in sync
+      if (resData?.tuitions) {
+        const profile = JSON.parse(
+          localStorage.getItem("studentProfile") || "{}",
         );
-        if (err.response?.status === 401) {
-          localStorage.removeItem("studentToken");
-          localStorage.removeItem("studentProfile");
-          localStorage.removeItem("tutorToken");
-          localStorage.removeItem("tutorProfile");
-          window.location.href = "/login";
-        }
-      } finally {
-        setLoading(false);
+        profile.tuitions = resData.tuitions;
+        localStorage.setItem("studentProfile", JSON.stringify(profile));
       }
-    };
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Failed to fetch dashboard data",
+      );
+      if (err.response?.status === 401) {
+        localStorage.removeItem("studentToken");
+        localStorage.removeItem("studentProfile");
+        localStorage.removeItem("tutorToken");
+        localStorage.removeItem("tutorProfile");
+        window.location.href = "/login";
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchDashboard();
+  useEffect(() => {
+    loadDashboard(false);
   }, [navigate, selectedTuitionId]);
 
   const tuitions = data?.tuitions || [];
@@ -151,7 +157,7 @@ export default function StudentDashboard() {
             {error}
           </p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => loadDashboard(true)}
             className="w-full py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold transition-colors"
           >
             Retry
@@ -166,8 +172,9 @@ export default function StudentDashboard() {
   return (
     <div className="px-3.5 sm:px-6 md:px-8 py-3 max-w-7xl mx-auto space-y-4 sm:space-y-6 font-sans">
       {/* 1. Native Mobile Header Greeting */}
-      <div className="flex items-center justify-between bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl p-3.5 sm:p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-2xs">
-        <div className="min-w-0">
+      <div className="surface-card rounded-3xl p-4 sm:p-5 relative overflow-hidden flex items-center justify-between gap-3">
+        <div className="absolute -top-8 -left-8 w-32 h-32 bg-red-500/12 rounded-full blur-2xl pointer-events-none" />
+        <div className="min-w-0 relative z-10">
           <h1 className="text-lg sm:text-2xl font-black text-zinc-900 dark:text-white tracking-tight flex items-center gap-1.5">
             Hi,{" "}
             <span className="text-red-600 dark:text-red-500">
@@ -185,21 +192,59 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        <div className="text-right flex-shrink-0 flex flex-col items-end gap-1">
-          <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
-              billingCycle?.isCurrentPaid || data?.student?.feeStatus === "Paid"
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
-            }`}
-          >
-            {billingCycle?.isCurrentPaid || data?.student?.feeStatus === "Paid"
-              ? "Fees Paid ✓"
-              : `Due ₹${(monthlyTuitionFee || 0).toLocaleString("en-IN")}`}
-          </span>
-          <span className="text-[11px] font-bold text-red-500">
-            {data.student?.batch?.subject || "All Classes"}
-          </span>
+        <div className="flex items-center gap-3 flex-shrink-0">
+          {/* Animated SVG Mini Attendance Ring */}
+          <div className="relative w-12 h-12 flex items-center justify-center flex-shrink-0" title="Attendance">
+            <svg viewBox="0 0 44 44" className="w-full h-full -rotate-90">
+              <circle
+                cx="22"
+                cy="22"
+                r="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                className="text-zinc-200 dark:text-white/10"
+              />
+              <circle
+                cx="22"
+                cy="22"
+                r="17"
+                fill="none"
+                stroke={
+                  attendancePercentage >= 75
+                    ? "#10b981"
+                    : attendancePercentage >= 50
+                      ? "#f59e0b"
+                      : "#f43f5e"
+                }
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeDasharray={2 * Math.PI * 17}
+                strokeDashoffset={2 * Math.PI * 17 * (1 - attendancePercentage / 100)}
+                className="transition-all duration-700"
+              />
+            </svg>
+            <span className="absolute text-[10px] num-hero font-extrabold text-zinc-900 dark:text-white">
+              {attendancePercentage}%
+            </span>
+          </div>
+
+          <div className="text-right flex flex-col items-end gap-1">
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                billingCycle?.isCurrentPaid || data?.student?.feeStatus === "Paid"
+                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                  : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+              }`}
+            >
+              {billingCycle?.isCurrentPaid || data?.student?.feeStatus === "Paid"
+                ? "Fees Paid ✓"
+                : `Due ₹${(monthlyTuitionFee || 0).toLocaleString("en-IN")}`}
+            </span>
+            <span className="text-[11px] font-bold text-red-500">
+              {data.student?.batch?.subject || "All Classes"}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -221,22 +266,27 @@ export default function StudentDashboard() {
             if (ampm === "AM" && h === 12) h = 0;
             const start = new Date();
             start.setHours(h, min, 0, 0);
-            const diffMin = Math.round((start.getTime() - Date.now()) / 60000);
-            if (diffMin >= -60 && diffMin <= 0) {
+            const diffSec = Math.floor((start.getTime() - nowTs) / 1000);
+            if (diffSec >= -3600 && diffSec <= 0) {
               countdownLabel = "Live Now";
               isLive = true;
-            } else if (diffMin > 0 && diffMin < 60) {
-              countdownLabel = `In ${diffMin}m`;
-            } else if (diffMin >= 60 && diffMin < 1440) {
-              const hrs = Math.floor(diffMin / 60);
-              const rem = diffMin % 60;
-              countdownLabel = rem > 0 ? `In ${hrs}h ${rem}m` : `In ${hrs}h`;
+            } else if (diffSec > 0 && diffSec < 3600) {
+              const mins = Math.floor(diffSec / 60);
+              const secs = String(diffSec % 60).padStart(2, "0");
+              countdownLabel = `In ${mins}:${secs}`;
+            } else {
+              const diffMin = Math.floor(diffSec / 60);
+              if (diffMin >= 60 && diffMin < 1440) {
+                const hrs = Math.floor(diffMin / 60);
+                const rem = diffMin % 60;
+                countdownLabel = rem > 0 ? `In ${hrs}h ${rem}m` : `In ${hrs}h`;
+              }
             }
           }
         }
         return (
           <section
-            className={`bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-950 dark:from-zinc-950 dark:to-zinc-900 text-white rounded-2xl p-4 sm:p-5 border-l-4 ${
+            className={`bg-gradient-to-br from-[#161a26] via-[#121622] to-[#0d1018] text-white rounded-3xl p-4 sm:p-5 border border-white/[0.09] border-t-white/15 border-l-4 ${
               isCancelled
                 ? "border-l-zinc-500 opacity-80"
                 : isRescheduled
@@ -273,7 +323,7 @@ export default function StudentDashboard() {
                 </span>
                 {countdownLabel && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${
                       isLive
                         ? "bg-emerald-500/20 text-emerald-300 animate-pulse"
                         : "bg-amber-500/20 text-amber-300"
@@ -545,54 +595,136 @@ export default function StudentDashboard() {
                 !Number.isNaN(classDateTime.getTime()) &&
                 classDateTime > new Date();
 
-              // Explicit Completed and Cancelled statuses take priority
+              // Explicit Completed, Cancelled, and Rescheduled statuses take priority
+              const rawClsStatus = String(cls.status || "").trim().toLowerCase();
               const status =
-                cls.status === "Cancelled"
+                rawClsStatus === "cancelled" || rawClsStatus === "canceled"
                   ? "Cancelled"
-                  : cls.status === "Completed"
+                  : rawClsStatus === "completed" || rawClsStatus === "done"
                     ? "Completed"
-                    : isUpcoming
-                      ? "Upcoming"
-                      : "Completed";
+                    : rawClsStatus === "rescheduled"
+                      ? "Rescheduled"
+                      : isUpcoming
+                        ? "Upcoming"
+                        : "Completed";
+
+              const isCompleted = status === "Completed";
+              const isCancelled = status === "Cancelled";
+              const isRescheduled = status === "Rescheduled";
+
+              const dateObj = cls.date ? new Date(cls.date) : null;
+              const isValidDate = dateObj && !Number.isNaN(dateObj.getTime());
+              const dayNum = isValidDate ? dateObj.getDate() : "—";
+              const monthShort = isValidDate
+                ? dateObj.toLocaleDateString("en-IN", { month: "short" }).toUpperCase()
+                : "DAY";
+              const weekdayShort = isValidDate
+                ? dateObj.toLocaleDateString("en-IN", { weekday: "short" })
+                : "";
+
+              const todayStart = new Date();
+              todayStart.setHours(0, 0, 0, 0);
+              const clsDayStart = isValidDate ? new Date(dateObj) : null;
+              if (clsDayStart) clsDayStart.setHours(0, 0, 0, 0);
+              const diffDays = clsDayStart
+                ? Math.round((clsDayStart.getTime() - todayStart.getTime()) / 86400000)
+                : null;
+
+              const barClass = isCompleted
+                ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.65)]"
+                : isCancelled
+                  ? "bg-zinc-500/60"
+                  : isRescheduled
+                    ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.65)]"
+                    : "bg-gradient-to-b from-red-500 to-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.65)]";
+
+              const pillClass = isCompleted
+                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                : isCancelled
+                  ? "bg-zinc-500/15 text-zinc-500 dark:text-zinc-400 border-zinc-500/25"
+                  : isRescheduled
+                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                    : "bg-red-500/10 text-red-600 dark:text-rose-400 border-red-500/25";
+
+              const dotClass = isCompleted
+                ? "bg-emerald-500"
+                : isCancelled
+                  ? "bg-zinc-400"
+                  : isRescheduled
+                    ? "bg-amber-500"
+                    : "bg-red-500 animate-pulse";
+
+              const tileAccent = isCompleted
+                ? "text-emerald-600 dark:text-emerald-400"
+                : isCancelled
+                  ? "text-zinc-400 dark:text-zinc-500"
+                  : isRescheduled
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-red-500 dark:text-rose-400";
 
               return (
                 <div
                   key={cls._id || idx}
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-2xs text-xs"
+                  className={`surface-card press-scale relative flex items-center justify-between gap-3 p-3 pl-4 rounded-2xl overflow-hidden ${
+                    isCancelled ? "opacity-75" : ""
+                  }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0">
-                      <BookOpen size={16} />
-                    </div>
+                  {/* Left Status Glow Bar */}
+                  <div className={`absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full ${barClass}`} />
 
-                    <div>
-                      <h3 className="font-extrabold text-zinc-900 dark:text-white text-xs sm:text-sm">
-                        {cls.subject ||
-                          data.student?.batch?.subject ||
-                          "Class Session"}
-                      </h3>
-
-                      <span className="text-zinc-400 text-[11px] font-medium flex items-center gap-1 mt-0.5">
-                        <Clock size={11} className="text-amber-500" />
-                        {classDateStr} • {classTime || "Scheduled"}
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    {/* Calendar Date Tile */}
+                    <div className="w-12 py-1.5 rounded-xl bg-zinc-100/90 dark:bg-[#0c1019] border border-zinc-200/80 dark:border-white/[0.07] text-center flex-shrink-0 shadow-inner">
+                      <span className={`block text-[9px] font-extrabold tracking-widest leading-none ${tileAccent}`}>
+                        {monthShort}
+                      </span>
+                      <span className={`block text-lg num-hero font-heading font-black leading-tight mt-0.5 ${isCancelled ? "text-zinc-400 line-through" : "text-zinc-900 dark:text-white"}`}>
+                        {dayNum}
                       </span>
                     </div>
+
+                    {/* Subject & Time Info */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h3 className={`font-heading font-extrabold text-[14px] leading-tight truncate ${isCancelled ? "text-zinc-400 line-through" : "text-zinc-900 dark:text-white"}`}>
+                          {cls.subject ||
+                            data.student?.batch?.subject ||
+                            "Class Session"}
+                        </h3>
+                        {diffDays === 0 && !isCancelled && (
+                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-red-500/15 text-red-500 dark:text-rose-400 border border-red-500/20">
+                            Today
+                          </span>
+                        )}
+                        {diffDays === 1 && !isCancelled && (
+                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                            Tomorrow
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 mt-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock size={11} className="text-amber-500 flex-shrink-0" />
+                          <span className="font-bold text-zinc-700 dark:text-zinc-300">{classTime || "TBA"}</span>
+                        </span>
+                        {weekdayShort && (
+                          <>
+                            <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                            <span>{weekdayShort}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant={
-                        status === "Completed"
-                          ? "success"
-                          : status === "Cancelled"
-                            ? "danger"
-                            : "secondary"
-                      }
-                      className="text-[9.5px] font-extrabold uppercase px-2 py-0.5"
-                    >
-                      {status}
-                    </Badge>
-                  </div>
+                  {/* Status Pill */}
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold flex-shrink-0 ${pillClass}`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                    {status}
+                  </span>
                 </div>
               );
             })}

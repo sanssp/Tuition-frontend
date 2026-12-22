@@ -6,6 +6,7 @@ import { MobileHeaderActions } from '../components/layout/MobileHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
+import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
 import { 
   Users, 
   Clock, 
@@ -579,21 +580,22 @@ export default function Batches() {
                 />
               </div>
               
-              <div className="pt-6 pb-4 sm:pb-0 flex gap-3">
+              <div className="pt-5 pb-4 sm:pb-0 flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 px-4 py-3 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-gray-100 dark:bg-zinc-800 transition-colors"
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
+                <SwipeToConfirm
+                  variant="red"
+                  label={editingId ? 'Slide to Save Changes' : 'Slide to Create Batch'}
+                  loadingLabel="Saving..."
+                  confirmedLabel={editingId ? 'Saved!' : 'Batch Created!'}
                   disabled={isSubmitting}
-                  className="flex-1 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 focus:ring-offset-zinc-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  {isSubmitting ? 'Saving...' : (editingId ? 'Save Changes' : 'Create Batch')}
-                </button>
+                  isLoading={isSubmitting}
+                />
               </div>
             </form>
           </div>

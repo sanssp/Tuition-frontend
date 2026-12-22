@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from "react";
 import { CheckCircle2, AlertTriangle, XCircle, Info, X, Trash2 } from "lucide-react";
+import { SwipeToConfirm } from "../components/ui/SwipeToConfirm";
 
 const FeedbackContext = createContext(null);
 
@@ -181,21 +182,17 @@ export function FeedbackProvider({ children }) {
               <button
                 type="button"
                 onClick={() => handleConfirmClose(false)}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs sm:text-sm font-bold active:scale-[0.98] transition-all cursor-pointer"
+                className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-zinc-700 dark:text-zinc-200 text-xs sm:text-sm font-bold hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
               >
                 {confirmState.cancelText}
               </button>
-              <button
-                type="button"
-                onClick={() => handleConfirmClose(true)}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-white text-xs sm:text-sm font-bold shadow-lg active:scale-[0.98] transition-all cursor-pointer ${
-                  confirmState.variant === "danger"
-                    ? "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-red-600/25"
-                    : "bg-gradient-to-r from-amber-500 to-orange-500 shadow-amber-500/25"
-                }`}
-              >
-                {confirmState.confirmText}
-              </button>
+              <SwipeToConfirm
+                variant="red"
+                label={`Slide to ${confirmState.confirmText}`}
+                loadingLabel="Processing..."
+                confirmedLabel="Done!"
+                onConfirm={() => handleConfirmClose(true)}
+              />
             </div>
           </div>
         </div>

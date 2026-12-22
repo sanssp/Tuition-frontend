@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { useTheme } from "../context/ThemeContext";
+import { SwipeToConfirm } from "../components/ui/SwipeToConfirm";
 import { format } from "date-fns";
 import {
   ArrowLeft,
@@ -25,6 +26,7 @@ import { PaidStudentCard } from "../components/fees/PaidStudentCard";
 import { CollectPaymentModal } from "../components/fees/CollectPaymentModal";
 import { MobileHeaderActions } from "../components/layout/MobileHeader";
 import { useFeedback } from "../context/FeedbackContext";
+import { SlidingTabs } from "../components/ui/SlidingTabs";
 
 export default function Fees() {
   const navigate = useNavigate();
@@ -368,31 +370,24 @@ export default function Fees() {
         </div>
       </div>
 
-      {/* ===================== TABS ===================== */}
-      <div className="flex mt-4 bg-zinc-100 dark:bg-zinc-800/50 p-1 rounded-xl">
-        <button
-          type="button"
-          onClick={() => setActiveTab("pending")}
-          className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${
-            activeTab === "pending"
-              ? "bg-white dark:bg-zinc-900 text-red-600 dark:text-red-400 shadow-sm"
-              : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300"
-          }`}
-        >
-          Not Paid ({unpaidStudents.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("paid")}
-          className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all ${
-            activeTab === "paid"
-              ? "bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 shadow-sm"
-              : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300"
-          }`}
-        >
-          Paid ({paidStudents.length})
-        </button>
-      </div>
+      {/* ===================== TABS (Smooth Sliding Pill) ===================== */}
+      <SlidingTabs
+        className="mt-4"
+        value={activeTab}
+        onChange={setActiveTab}
+        options={[
+          {
+            value: "pending",
+            label: `Not Paid (${unpaidStudents.length})`,
+            activeClass: "text-red-600 dark:text-rose-400",
+          },
+          {
+            value: "paid",
+            label: `Paid (${paidStudents.length})`,
+            activeClass: "text-emerald-600 dark:text-emerald-400",
+          },
+        ]}
+      />
 
       {/* ===================== STUDENT LIST ===================== */}
       <div className="mt-3 space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3">
@@ -527,22 +522,23 @@ export default function Fees() {
               <strong>{deleteTarget.name}</strong> in{" "}
               {format(new Date(selectedMonth + "-01"), "MMMM yyyy")}.
             </p>
-            <div className="flex gap-3 mt-5">
+            <div className="flex items-center gap-2.5 mt-5">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="flex-1 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+                className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                onClick={confirmDelete}
+              <SwipeToConfirm
+                variant="red"
+                label="Slide to Undo"
+                loadingLabel="Deleting..."
+                confirmedLabel="Undone!"
                 disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold active:scale-[0.98] transition-all disabled:opacity-50"
-              >
-                {isDeleting ? "Deleting..." : "Yes, Undo"}
-              </button>
+                isLoading={isDeleting}
+                onConfirm={confirmDelete}
+              />
             </div>
           </div>
         </div>

@@ -9,6 +9,8 @@ import './calendar-agenda.css';
 import { useData } from '../context/DataContext';
 import { toLocalDateStr, getBatchAccent } from '../lib/utils';
 import { useFeedback } from '../context/FeedbackContext';
+import { SlidingTabs } from '../components/ui/SlidingTabs';
+import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
 import { 
   Plus, 
   X, 
@@ -237,8 +239,18 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search subject or batch..."
-                className="w-full pl-8 pr-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                className="w-full pl-8 pr-7 py-1.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-500/20"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-white"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
             <div className="relative">
@@ -810,28 +822,23 @@ export default function Schedule() {
 
         {/* View switcher and Add Button */}
         <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
-          <div className="flex bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl w-full sm:w-auto border border-zinc-200 dark:border-zinc-700/60 shadow-sm">
-            <button
-              onClick={() => setDisplayMode('calendar')}
-              className={`flex-1 sm:flex-none px-4 py-1.5 text-sm font-semibold rounded-lg transition-all ${
-                displayMode === 'calendar' 
-                  ? 'bg-white dark:bg-zinc-700 shadow text-zinc-900 dark:text-white' 
-                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
-              }`}
-            >
-              Calendar View
-            </button>
-            <button
-              onClick={() => setDisplayMode('list')}
-              className={`flex-1 sm:flex-none px-4 py-1.5 text-sm font-semibold rounded-lg transition-all ${
-                displayMode === 'list' 
-                  ? 'bg-white dark:bg-zinc-700 shadow text-zinc-900 dark:text-white' 
-                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
-              }`}
-            >
-              Classes List ({scheduleClasses?.length || 0})
-            </button>
-          </div>
+          <SlidingTabs
+            className="w-full sm:w-auto sm:min-w-[300px]"
+            value={displayMode}
+            onChange={setDisplayMode}
+            options={[
+              {
+                value: 'calendar',
+                label: 'Calendar View',
+                activeClass: 'text-zinc-900 dark:text-white',
+              },
+              {
+                value: 'list',
+                label: `Classes List (${scheduleClasses?.length || 0})`,
+                activeClass: 'text-zinc-900 dark:text-white',
+              },
+            ]}
+          />
 
           <button
             type="button"
@@ -1290,27 +1297,19 @@ export default function Schedule() {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="h-11 px-4 sm:px-6 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/50 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
+                className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap"
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                onClick={handleSaveClasses}
+              <SwipeToConfirm
+                variant="red"
+                label={calculatedClasses.length > 1 ? `Slide to Schedule (${calculatedClasses.length})` : 'Slide to Save Class'}
+                loadingLabel="Scheduling..."
+                confirmedLabel="Scheduled!"
                 disabled={isSubmitting || calculatedClasses.length === 0}
-                className="h-11 flex-1 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-xs sm:text-sm font-bold text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap truncate"
-              >
-                {isSubmitting ? (
-                  <span>Scheduling...</span>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4 stroke-[2.5] flex-shrink-0" />
-                    <span className="truncate">
-                      {calculatedClasses.length > 1 ? `Schedule ${calculatedClasses.length} Classes` : 'Save Class'}
-                    </span>
-                  </>
-                )}
-              </button>
+                isLoading={isSubmitting}
+                onConfirm={handleSaveClasses}
+              />
             </div>
 
           </div>
@@ -1396,21 +1395,22 @@ export default function Schedule() {
                 </select>
               </div>
 
-              <div className="pt-2 flex gap-3">
+              <div className="pt-3 flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
+                <SwipeToConfirm
+                  variant="red"
+                  label="Slide to Save Changes"
+                  loadingLabel="Saving..."
+                  confirmedLabel="Saved!"
                   disabled={isSubmitting}
-                  className="flex-1 rounded-xl bg-red-600 hover:bg-red-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-                >
-                  {isSubmitting ? 'Saving...' : 'Save Changes'}
-                </button>
+                  isLoading={isSubmitting}
+                />
               </div>
             </form>
           </div>

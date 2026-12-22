@@ -3,6 +3,7 @@ import { useData } from '../context/DataContext';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
+import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
 import { Input } from '../components/ui/Input';
 import { Megaphone, Plus, Search, Users, X, Send } from 'lucide-react';
 import api from '../lib/api';
@@ -113,15 +114,25 @@ export default function Announcements() {
         <span>New Notice</span>
       </button>
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 dark:text-zinc-500" />
+      <div className="relative w-full sm:w-96">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 dark:text-zinc-500 pointer-events-none" />
         <Input 
           type="text" 
           placeholder="Search announcements..." 
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-9 w-full sm:w-96"
+          className="pl-9 pr-9 w-full"
         />
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => setSearchTerm('')}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            aria-label="Clear search"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
 
       <div className="space-y-4">
@@ -289,11 +300,23 @@ export default function Announcements() {
               </form>
             </div>
             
-            <div className="p-6 border-t border-black/5 dark:border-white/5 flex justify-end space-x-3 bg-white/50 dark:bg-zinc-900/50 shrink-0 rounded-b-2xl">
-              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-              <Button type="submit" form="announcement-form" className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white border-0 shadow-lg shadow-red-600/20 font-bold" disabled={isSubmitting}>
-                {isSubmitting ? 'Sending...' : 'Send Announcement'}
-              </Button>
+            <div className="p-5 border-t border-black/5 dark:border-white/5 flex items-center gap-2.5 bg-white/50 dark:bg-zinc-900/50 shrink-0 rounded-b-2xl">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
+              >
+                Cancel
+              </button>
+              <SwipeToConfirm
+                variant="red"
+                formId="announcement-form"
+                label="Slide to Send"
+                loadingLabel="Sending..."
+                confirmedLabel="Sent!"
+                disabled={isSubmitting}
+                isLoading={isSubmitting}
+              />
             </div>
           </div>
         </div>

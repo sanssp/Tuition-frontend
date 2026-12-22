@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { useTheme } from "../context/ThemeContext";
 import { MobileHeaderActions } from "../components/layout/MobileHeader";
+import { getBatchAccent } from "../lib/utils";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import {
@@ -14,6 +15,7 @@ import {
   TableRow,
 } from "../components/ui/Table";
 import { Badge } from "../components/ui/Badge";
+import { SwipeToConfirm } from "../components/ui/SwipeToConfirm";
 import { getStudentBillingCycle } from "../lib/feeCycles";
 import {
   Search,
@@ -76,6 +78,7 @@ export default function Students() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formStep, setFormStep] = useState(1);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -174,12 +177,28 @@ export default function Students() {
         feeStatus: "Pending",
       });
     }
+    setFormStep(1);
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setEditingId(null);
+    setFormStep(1);
+  };
+
+  const handleNextStep = () => {
+    if (formStep === 1) {
+      if (!formData.name?.trim()) {
+        toast.warning("Please enter the student's name");
+        return;
+      }
+      if (!formData.phone?.trim()) {
+        toast.warning("Please enter the student's phone number");
+        return;
+      }
+    }
+    setFormStep((s) => Math.min(3, s + 1));
   };
 
   const handleChange = (e) => {
@@ -315,7 +334,17 @@ export default function Students() {
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-transparent text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none"
           />
-          <div className="h-4 w-[1px] bg-zinc-200 dark:bg-zinc-800 mx-2 flex-shrink-0" />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="p-1 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-white mr-1"
+              aria-label="Clear search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <div className="h-4 w-[1px] bg-zinc-200 dark:bg-zinc-800 mx-1.5 flex-shrink-0" />
           <button
             type="button"
             onClick={() => setSearchTerm("")}
@@ -420,14 +449,12 @@ export default function Students() {
             return (
               <div
                 key={student.id}
-                className="bg-white dark:bg-[#111522] rounded-[24px] border border-zinc-200/80 dark:border-zinc-800/80 p-3 shadow-sm hover:shadow-md transition-all group overflow-hidden"
+                onClick={() => navigate(`/students/${student.id}`)}
+                className="bg-white dark:bg-[#111522] rounded-[24px] border border-zinc-200/80 dark:border-zinc-800/80 p-3 shadow-sm hover:shadow-md hover:border-red-500/25 transition-all group overflow-hidden cursor-pointer press-scale"
               >
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-2.5">
                   {/* Left: Avatar & Info */}
-                  <div
-                    className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
-                    onClick={() => navigate(`/students/${student.id}`)}
-                  >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     {/* Glowing Ring Avatar */}
                     <div className="relative flex-shrink-0">
                       <div className="w-11 h-11 rounded-2xl p-[2px] bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 flex items-center justify-center shadow-sm">
@@ -445,51 +472,56 @@ export default function Students() {
                         {student.name}
                       </h3>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[10px] font-bold truncate max-w-[80px]">
-                          {student.batchName || "General"}
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold truncate max-w-[110px] ${getBatchAccent(student.batchName).bg} ${getBatchAccent(student.batchName).border} ${getBatchAccent(student.batchName).text}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${getBatchAccent(student.batchName).dot}`} />
+                          <span className="truncate">{student.batchName || "General"}</span>
                         </span>
-                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-[11px] num-hero font-bold text-emerald-600 dark:text-emerald-400">
                           ₹{student.monthlyFee || student.fees || 0}/mo
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Right: Actions */}
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                  {/* Right: Spaced Actions (Call | Edit | Open Profile) */}
+                  <div className="flex items-center gap-2 flex-shrink-0">
                     {student.phone && (
                       <a
                         href={`tel:${String(student.phone).replace(/[^0-9+]/g, "")}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors active:scale-95"
+                        className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center transition-all active:scale-90"
                         title={`Call ${student.name}`}
+                        aria-label={`Call ${student.name}`}
                       >
                         <Phone className="w-4 h-4" />
                       </a>
                     )}
                     <button
                       type="button"
-                      onClick={() => navigate(`/students/${student.id}`)}
-                      className="p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors active:scale-95"
-                      title="View Student"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenModal(student)}
-                      className="p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 text-blue-600 dark:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors active:scale-95"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenModal(student);
+                      }}
+                      className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 border border-zinc-200/70 dark:border-white/[0.08] flex items-center justify-center transition-all active:scale-90"
                       title="Edit Student"
+                      aria-label={`Edit ${student.name}`}
                     >
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="w-3.5 h-3.5" />
                     </button>
+                    <div className="h-5 w-px bg-zinc-200 dark:bg-white/[0.08]" />
                     <button
                       type="button"
-                      onClick={() => handleDelete(student.id)}
-                      className="p-2 rounded-xl bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors active:scale-95"
-                      title="Delete Student"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/students/${student.id}?tab=profile`);
+                      }}
+                      className="w-9 h-9 rounded-full bg-red-500/10 text-red-600 dark:text-rose-400 border border-red-500/25 flex items-center justify-center transition-all active:scale-90 group-hover:bg-red-600 group-hover:text-white group-hover:border-red-600"
+                      title={`View ${student.name}'s profile`}
+                      aria-label={`View ${student.name}'s profile`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <User className="w-4 h-4 stroke-[2.2]" />
                     </button>
                   </div>
                 </div>
@@ -681,192 +713,293 @@ export default function Students() {
             >
               <X className="h-5 w-5" />
             </button>
-            <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-6">
+            <h2 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white mb-1">
               {editingId ? "Edit Student" : "Add Student"}
             </h2>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-5">
+              Step {formStep} of 3 —{" "}
+              {formStep === 1
+                ? "Student Details"
+                : formStep === 2
+                  ? "Parent & Admission"
+                  : "Batch & Fees"}
+            </p>
+
+            {/* Stepper Progress Header */}
+            <div className="mb-5">
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { num: 1, label: "Student" },
+                  { num: 2, label: "Parent" },
+                  { num: 3, label: "Fees" },
+                ].map((s) => {
+                  const isActive = formStep === s.num;
+                  const isDone = formStep > s.num;
+                  return (
+                    <button
+                      key={s.num}
+                      type="button"
+                      onClick={() => {
+                        if (s.num < formStep || formStep === 1) {
+                          if (s.num > 1 && (!formData.name?.trim() || !formData.phone?.trim())) {
+                            toast.warning("Fill student name & phone first");
+                            return;
+                          }
+                          setFormStep(s.num);
+                        } else {
+                          setFormStep(s.num);
+                        }
+                      }}
+                      className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-red-500/12 border-red-500/40 text-red-600 dark:text-red-400 shadow-sm"
+                          : isDone
+                            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400"
+                            : "bg-zinc-100/80 dark:bg-white/[0.04] border-zinc-200/70 dark:border-white/[0.06] text-zinc-500 dark:text-zinc-400"
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+                          isActive
+                            ? "bg-red-600 text-white"
+                            : isDone
+                              ? "bg-emerald-500 text-white"
+                              : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
+                        }`}
+                      >
+                        {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : s.num}
+                      </span>
+                      <span>{s.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-2.5 h-1 w-full bg-zinc-200/80 dark:bg-zinc-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-red-600 to-rose-500 rounded-full transition-all duration-300 ease-out"
+                  style={{ width: `${(formStep / 3) * 100}%` }}
+                />
+              </div>
+            </div>
 
             <form
               onSubmit={handleSubmit}
-              className="space-y-4 max-h-[70vh] overflow-y-auto pr-2"
+              className="space-y-4"
             >
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                  Name
-                </label>
-                <input
-                  required
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
+              {/* STEP 1: STUDENT DETAILS */}
+              {formStep === 1 && (
+                <div className="space-y-3.5 animate-in fade-in slide-in-from-right-2 duration-200">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Student Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      name="name"
+                      placeholder="e.g. Aarav Kumar"
+                      value={formData.name}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Phone Number <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      required
+                      type="tel"
+                      name="phone"
+                      placeholder="e.g. 9876543210"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Date of Birth
+                    </label>
+                    <input
+                      type="date"
+                      name="dob"
+                      value={formData.dob}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Address
+                    </label>
+                    <input
+                      type="text"
+                      name="address"
+                      placeholder="House / Street / Area"
+                      value={formData.address}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    />
+                  </div>
+                </div>
+              )}
 
-              {/* Highlighted Credentials Section */}
+              {/* STEP 2: PARENT & ADMISSION */}
+              {formStep === 2 && (
+                <div className="space-y-3.5 animate-in fade-in slide-in-from-right-2 duration-200">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Parent / Guardian Name
+                    </label>
+                    <input
+                      type="text"
+                      name="parentName"
+                      placeholder="e.g. Rajesh Kumar"
+                      value={formData.parentName}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Parent Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      name="parentPhone"
+                      placeholder="e.g. 9876543210"
+                      value={formData.parentPhone}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Admission Date
+                    </label>
+                    <input
+                      type="date"
+                      name="admissionDate"
+                      value={formData.admissionDate}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    />
+                  </div>
+                </div>
+              )}
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                  Phone
-                </label>
-                <input
-                  required
-                  type="text"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                    Parent Name
-                  </label>
-                  <input
-                    type="text"
-                    name="parentName"
-                    value={formData.parentName}
-                    onChange={handleChange}
-                    className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                  />
+              {/* STEP 3: BATCH & FEES */}
+              {formStep === 3 && (
+                <div className="space-y-3.5 animate-in fade-in slide-in-from-right-2 duration-200">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Batch <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      required
+                      name="batchId"
+                      value={formData.batchId}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    >
+                      <option value="" disabled>
+                        Select a batch
+                      </option>
+                      {batches.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Monthly Fee (₹)
+                    </label>
+                    <input
+                      type="number"
+                      name="fees"
+                      placeholder="e.g. 1200"
+                      value={formData.fees}
+                      onChange={handleChange}
+                      className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                        Status
+                      </label>
+                      <select
+                        name="status"
+                        value={formData.status}
+                        onChange={handleChange}
+                        className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-3.5 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                      >
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                        Fee Status
+                      </label>
+                      <select
+                        name="feeStatus"
+                        value={formData.feeStatus}
+                        onChange={handleChange}
+                        className="w-full bg-gray-100 dark:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-700 rounded-2xl px-3.5 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                      >
+                        <option value="Paid">Paid</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Overdue">Overdue</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                    Parent Phone
-                  </label>
-                  <input
-                    type="text"
-                    name="parentPhone"
-                    value={formData.parentPhone}
-                    onChange={handleChange}
-                    className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                    Date of Birth
-                  </label>
-                  <input
-                    type="date"
-                    name="dob"
-                    value={formData.dob}
-                    onChange={handleChange}
-                    className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                    Admission Date
-                  </label>
-                  <input
-                    type="date"
-                    name="admissionDate"
-                    value={formData.admissionDate}
-                    onChange={handleChange}
-                    className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                  Address
-                </label>
-                <input
-                  type="text"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleChange}
-                  className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
+              )}
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                  Monthly Fee (₹)
-                </label>
-                <input
-                  type="number"
-                  name="fees"
-                  value={formData.fees}
-                  onChange={handleChange}
-                  className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                  Batch
-                </label>
-                <select
-                  required
-                  name="batchId"
-                  value={formData.batchId}
-                  onChange={handleChange}
-                  className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                >
-                  <option value="" disabled>
-                    Select a batch
-                  </option>
-                  {batches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                    Status
-                  </label>
-                  <select
-                    name="status"
-                    value={formData.status}
-                    onChange={handleChange}
-                    className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
+              {/* Step Navigation Footer */}
+              <div className="pt-4 pb-4 sm:pb-0 flex items-center gap-2.5">
+                {formStep === 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
                   >
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
-                </div>
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                    Fee Status
-                  </label>
-                  <select
-                    name="feeStatus"
-                    value={formData.feeStatus}
-                    onChange={handleChange}
-                    className="w-full bg-gray-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
+                    Cancel
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setFormStep((s) => Math.max(1, s - 1))}
+                    className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0 flex items-center gap-1"
                   >
-                    <option value="Paid">Paid</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Overdue">Overdue</option>
-                  </select>
-                </div>
-              </div>
+                    <ArrowLeft className="w-4 h-4" />
+                    Back
+                  </button>
+                )}
 
-              <div className="pt-6 pb-4 sm:pb-0 flex gap-3">
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 px-4 py-3 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-gray-100 dark:bg-zinc-800 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 focus:ring-offset-zinc-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting
-                    ? "Saving..."
-                    : editingId
-                      ? "Save Changes"
-                      : "Add Student"}
-                </button>
+                {formStep < 3 ? (
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    className="h-[52px] flex-1 px-5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-sm font-heading font-extrabold text-white shadow-lg shadow-red-600/25 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Next Step</span>
+                    <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+                ) : (
+                  <SwipeToConfirm
+                    variant="red"
+                    label={editingId ? "Slide to Save Changes" : "Slide to Add Student"}
+                    loadingLabel="Saving..."
+                    confirmedLabel={editingId ? "Saved!" : "Student Added!"}
+                    disabled={isSubmitting}
+                    isLoading={isSubmitting}
+                  />
+                )}
               </div>
             </form>
           </div>

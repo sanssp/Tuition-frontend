@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
 import { 
   GraduationCap, 
   User, 
@@ -13,18 +14,23 @@ import {
   CheckCircle2, 
   AlertCircle, 
   ArrowRight,
+  ArrowLeft,
+  Check,
   ShieldCheck,
   Rocket
 } from 'lucide-react';
 import api from '../lib/api';
 import { useData } from '../context/DataContext';
+import { useFeedback } from '../context/FeedbackContext';
 
 export default function Onboarding() {
   const navigate = useNavigate();
   const { refreshData } = useData();
+  const { toast } = useFeedback();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [step, setStep] = useState(1);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -36,6 +42,23 @@ export default function Onboarding() {
 
   const handleChange = (e) => setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
+  const handleNextStep = () => {
+    setError('');
+    if (!formData.name?.trim()) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (!formData.email?.trim() || !formData.email.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!formData.phone?.trim()) {
+      setError('Please enter your phone number.');
+      return;
+    }
+    setStep(2);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
@@ -46,9 +69,12 @@ export default function Onboarding() {
       localStorage.setItem('tutorToken', data.token);
       localStorage.setItem('tutorProfile', JSON.stringify(data));
       await refreshData();
+      toast.success('Account created! Welcome to Setupclass.');
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      const msg = err.response?.data?.message || 'Registration failed. Please try again.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
@@ -173,122 +199,175 @@ export default function Onboarding() {
           </div>
 
           {/* Registration Form Card */}
-          <div className="bg-[#0f1118]/80 backdrop-blur-2xl p-6 sm:p-8 rounded-3xl border border-zinc-800/80 shadow-2xl space-y-4">
+          <div className="bg-[#0f1118]/80 backdrop-blur-2xl p-6 sm:p-8 rounded-3xl border border-zinc-800/80 shadow-2xl space-y-5">
+            {/* Stepper Progress */}
+            <div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  { num: 1, label: 'Personal' },
+                  { num: 2, label: 'Institute' },
+                ].map((s) => {
+                  const isActive = step === s.num;
+                  const isDone = step > s.num;
+                  return (
+                    <button
+                      key={s.num}
+                      type="button"
+                      onClick={() => {
+                        if (s.num < step) setStep(s.num);
+                        else if (s.num === 2) handleNextStep();
+                      }}
+                      className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-red-500/15 border-red-500/40 text-red-400'
+                          : isDone
+                            ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-400'
+                            : 'bg-white/[0.03] border-zinc-800 text-zinc-500'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+                          isActive
+                            ? 'bg-red-600 text-white'
+                            : isDone
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-zinc-800 text-zinc-400'
+                        }`}
+                      >
+                        {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : s.num}
+                      </span>
+                      <span>{s.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-2.5 h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-red-600 to-rose-500 rounded-full transition-all duration-300 ease-out"
+                  style={{ width: `${(step / 2) * 100}%` }}
+                />
+              </div>
+            </div>
+
             <form onSubmit={handleSubmit} className="space-y-4">
-              
-              {/* Full Name */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-                    <User size={16} />
-                  </div>
-                  <input 
-                    name="name" 
-                    value={formData.name} 
-                    onChange={handleChange} 
-                    required 
-                    placeholder="Rahul Sharma" 
-                    className="w-full pl-10 pr-4 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
-                  />
-                </div>
-              </div>
-
-              {/* Grid: Email & Phone */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Email */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-                      <Mail size={16} />
+              {step === 1 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-200">
+                  {/* Full Name */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                        <User size={16} />
+                      </div>
+                      <input 
+                        name="name" 
+                        value={formData.name} 
+                        onChange={handleChange} 
+                        required 
+                        placeholder="Rahul Sharma" 
+                        className="w-full pl-10 pr-4 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-2xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
+                      />
                     </div>
-                    <input 
-                      type="email" 
-                      name="email" 
-                      value={formData.email} 
-                      onChange={handleChange} 
-                      required 
-                      placeholder="rahul@gmail.com" 
-                      className="w-full pl-10 pr-4 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
-                    />
                   </div>
-                </div>
 
-                {/* Phone */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                    Phone Number
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-                      <Phone size={16} />
+                  {/* Email */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                        <Mail size={16} />
+                      </div>
+                      <input 
+                        type="email" 
+                        name="email" 
+                        value={formData.email} 
+                        onChange={handleChange} 
+                        required 
+                        placeholder="rahul@gmail.com" 
+                        className="w-full pl-10 pr-4 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-2xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
+                      />
                     </div>
-                    <input 
-                      type="tel" 
-                      name="phone" 
-                      value={formData.phone} 
-                      onChange={handleChange} 
-                      required 
-                      placeholder="+91 98765 43210" 
-                      className="w-full pl-10 pr-4 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
-                    />
                   </div>
-                </div>
-              </div>
 
-              {/* Tuition/Institute Name */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                  Tuition / Institute Name
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-                    <Building size={16} />
+                  {/* Phone */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                      Phone Number
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                        <Phone size={16} />
+                      </div>
+                      <input 
+                        type="tel" 
+                        name="phone" 
+                        value={formData.phone} 
+                        onChange={handleChange} 
+                        required 
+                        placeholder="+91 98765 43210" 
+                        className="w-full pl-10 pr-4 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-2xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
+                      />
+                    </div>
                   </div>
-                  <input 
-                    name="tuitionName" 
-                    value={formData.tuitionName} 
-                    onChange={handleChange} 
-                    required 
-                    placeholder="Sharma Mathematics Academy" 
-                    className="w-full pl-10 pr-4 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
-                  />
                 </div>
-              </div>
+              )}
 
-              {/* Password */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                  Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-                    <Lock size={16} />
+              {step === 2 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-200">
+                  {/* Tuition/Institute Name */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                      Tuition / Institute Name
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                        <Building size={16} />
+                      </div>
+                      <input 
+                        name="tuitionName" 
+                        value={formData.tuitionName} 
+                        onChange={handleChange} 
+                        required 
+                        placeholder="Sharma Mathematics Academy" 
+                        className="w-full pl-10 pr-4 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-2xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
+                      />
+                    </div>
                   </div>
-                  <input 
-                    type={showPassword ? "text" : "password"} 
-                    name="password" 
-                    value={formData.password} 
-                    onChange={handleChange} 
-                    required 
-                    placeholder="Create a secure password" 
-                    minLength={6} 
-                    className="w-full pl-10 pr-10 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500 hover:text-zinc-300 transition-colors"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
+
+                  {/* Password */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                        <Lock size={16} />
+                      </div>
+                      <input 
+                        type={showPassword ? "text" : "password"} 
+                        name="password" 
+                        value={formData.password} 
+                        onChange={handleChange} 
+                        required 
+                        placeholder="Create a secure password" 
+                        minLength={6} 
+                        className="w-full pl-10 pr-10 py-3 bg-[#161822] border border-zinc-800 focus:border-red-500 rounded-2xl text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 transition-all font-medium"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500 hover:text-zinc-300 transition-colors"
+                      >
+                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Error Alert */}
               {error && (
@@ -298,26 +377,36 @@ export default function Onboarding() {
                 </div>
               )}
 
-              {/* Submit Button */}
-              <div className="pt-1">
+              {/* Step Footer */}
+              {step === 1 ? (
                 <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full h-12 bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-sm rounded-xl shadow-lg shadow-red-600/30 hover:shadow-red-600/50 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                  type="button"
+                  onClick={handleNextStep}
+                  className="w-full h-[52px] rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-heading font-extrabold text-sm shadow-lg shadow-red-600/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {isLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      <span>Creating Account...</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center space-x-1.5">
-                      <span>Create Tutor Account</span>
-                      <ArrowRight size={16} />
-                    </div>
-                  )}
+                  <span>Continue</span>
+                  <ArrowRight size={16} />
                 </button>
-              </div>
+              ) : (
+                <div className="pt-1 flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="h-[52px] px-5 rounded-2xl bg-white/[0.06] border border-white/[0.09] text-sm font-bold text-zinc-300 hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0 flex items-center gap-1"
+                  >
+                    <ArrowLeft size={16} />
+                    <span>Back</span>
+                  </button>
+                  <SwipeToConfirm
+                    variant="red"
+                    label="Slide to Create Account"
+                    loadingLabel="Creating Account..."
+                    confirmedLabel="Account Created!"
+                    disabled={isLoading}
+                    isLoading={isLoading}
+                  />
+                </div>
+              )}
 
             </form>
           </div>

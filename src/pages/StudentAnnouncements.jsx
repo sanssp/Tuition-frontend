@@ -1,36 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { studentApi } from '../lib/api';
+import { useStudentData } from '../context/StudentDataContext';
 import { Card } from '../components/ui/Card';
 import { Megaphone, AlertCircle, Calendar, Building, BellRing } from 'lucide-react';
 import { AnnouncementsSkeleton } from '../components/ui/Skeleton';
+import { formatRelativeTime } from '../lib/utils';
 
 export default function StudentAnnouncements() {
   const navigate = useNavigate();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  
+  const { getCached, fetchStudentDashboard } = useStudentData();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTuitionId = searchParams.get('tuitionId');
+  const [data, setData] = useState(() => getCached(selectedTuitionId));
+  const [loading, setLoading] = useState(() => !getCached(selectedTuitionId));
+  const [error, setError] = useState('');
+
+  const loadAnnouncements = async (force = false) => {
+    try {
+      if (force || !getCached(selectedTuitionId)) setLoading(true);
+      setError('');
+      const resData = await fetchStudentDashboard(selectedTuitionId, { force });
+      setData(resData);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to fetch announcements');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        setLoading(true);
-        const url = selectedTuitionId 
-          ? `/student-auth/dashboard?tuitionId=${selectedTuitionId}`
-          : `/student-auth/dashboard`;
-        const response = await studentApi.get(url);
-        setData(response.data);
-      } catch (err) {
-        setError(err.response?.data?.message || 'Failed to fetch announcements');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDashboard();
+    loadAnnouncements(false);
   }, [selectedTuitionId]);
 
   const handleSelectTuition = (tuitionId) => {
@@ -49,7 +49,7 @@ export default function StudentAnnouncements() {
           <h2 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">Error Loading Notices</h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">{error || 'Something went wrong.'}</p>
           <button 
-            onClick={() => window.location.reload()} 
+            onClick={() => loadAnnouncements(true)} 
             className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold transition-colors text-xs"
           >
             Try Again
@@ -95,32 +95,42 @@ export default function StudentAnnouncements() {
       {/* Announcements List */}
       <div className="space-y-3">
         {announcements.length === 0 ? (
-          <div className="text-center p-8 border border-dashed border-zinc-300 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">
-            <Megaphone className="w-10 h-10 mx-auto mb-2 opacity-20 text-zinc-500" />
-            <h3 className="font-bold text-sm text-zinc-800 dark:text-zinc-200">No Notice Broadcasts</h3>
-            <p className="text-xs text-zinc-400 mt-0.5 max-w-sm mx-auto">
+          <div className="surface-card rounded-3xl border-dashed py-12 px-6 flex flex-col items-center justify-center text-center">
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3.5 shadow-inner">
+              <Megaphone className="w-6.5 h-6.5 text-amber-500 dark:text-amber-400" />
+            </div>
+            <h3 className="font-heading font-extrabold text-base text-zinc-900 dark:text-white">No Notice Broadcasts</h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-xs">
               Your tutor hasn't posted any notices for this tuition yet.
             </p>
           </div>
         ) : (
           announcements.map((announcement, idx) => (
-            <Card 
+            <div 
               key={announcement._id || idx} 
-              className="p-4 sm:p-5 shadow-2xs border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl bg-white dark:bg-zinc-900 border-l-4 border-l-amber-500 space-y-2"
+              className="surface-card press-scale rounded-3xl p-4 sm:p-5 relative overflow-hidden space-y-2.5"
             >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white leading-snug">
-                  {announcement.title}
-                </h3>
-                <span className="inline-flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full font-bold flex-shrink-0">
-                  <Calendar size={11} />
-                  {announcement.createdAt ? new Date(announcement.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
+              <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-gradient-to-b from-amber-400 to-orange-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]" />
+              <div className="flex items-start justify-between gap-3 pl-1.5">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Megaphone className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-heading font-extrabold text-sm sm:text-base text-zinc-900 dark:text-white leading-snug">
+                      {announcement.title}
+                    </h3>
+                    <p className="text-zinc-600 dark:text-zinc-300 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap mt-1.5">
+                      {announcement.message}
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full font-bold flex-shrink-0 whitespace-nowrap">
+                  <Calendar size={10} />
+                  {announcement.createdAt ? formatRelativeTime(announcement.createdAt) : 'Recent'}
                 </span>
               </div>
-              <p className="text-zinc-600 dark:text-zinc-300 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap pt-0.5">
-                {announcement.message}
-              </p>
-            </Card>
+            </div>
           ))
         )}
       </div>

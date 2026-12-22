@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { useTheme } from "../context/ThemeContext";
@@ -90,6 +90,7 @@ export default function Dashboard() {
     scheduleClasses,
     recentActivity,
     batches,
+    feePayments,
     realNotifications,
     unpaidStudents,
     isLoading,
@@ -97,26 +98,58 @@ export default function Dashboard() {
   const { theme, toggleTheme } = useTheme();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [nowTs, setNowTs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNowTs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const currentUser = JSON.parse(
     localStorage.getItem("tutorProfile") || '{"name":"Tutor"}',
   );
 
   const { pendingAmount, pendingCount, collectedAmount, totalFeeAmount, collectionPct } = useMemo(() => {
+    const now = new Date();
+    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     let pendingAmt = 0;
     let pendingCnt = 0;
     let collectedAmt = 0;
-    students.forEach((s) => {
-      const fee = Number(s.monthlyFee) || 0;
-      if (s.feeStatus !== "Paid") {
-        pendingAmt += fee;
+
+    (students || []).forEach((s) => {
+      const joinDateStr = s.admissionDate || s.joiningDate || s.createdAt;
+      if (joinDateStr) {
+        const joinDate = new Date(joinDateStr);
+        if (!isNaN(joinDate.getTime())) {
+          if (joinDate.getFullYear() > now.getFullYear()) return;
+          if (
+            joinDate.getFullYear() === now.getFullYear() &&
+            joinDate.getMonth() > now.getMonth()
+          ) {
+            return;
+          }
+        }
+      }
+
+      const sId = s._id || s.id;
+      const monthlyFee = Number(s.monthlyFee || s.fees || 0);
+      const totalPaidThisMonth = (feePayments || [])
+        .filter((p) => {
+          const pStudentId = p.studentId?._id || p.studentId;
+          return pStudentId === sId && p.month === currentMonthKey;
+        })
+        .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+
+      const remaining = Math.max(0, monthlyFee - totalPaidThisMonth);
+      collectedAmt += totalPaidThisMonth;
+      if (remaining > 0) {
+        pendingAmt += remaining;
         pendingCnt++;
-      } else {
-        collectedAmt += fee;
       }
     });
+
     const total = collectedAmt + pendingAmt;
-    const pct = total > 0 ? Math.round((collectedAmt / total) * 100) : 0;
+    const pct = total > 0 ? Math.min(100, Math.round((collectedAmt / total) * 100)) : 0;
     return {
       pendingAmount: pendingAmt,
       pendingCount: pendingCnt,
@@ -124,7 +157,7 @@ export default function Dashboard() {
       totalFeeAmount: total,
       collectionPct: pct,
     };
-  }, [students]);
+  }, [students, feePayments]);
 
   const todayStr = toLocalDateStr();
   const getComparableDate = (cls) => {
@@ -198,13 +231,16 @@ export default function Dashboard() {
     if (status === "completed" || status === "cancelled") return null;
     const start = getComparableDate(cls);
     if (isNaN(start.getTime())) return null;
-    const diffMin = Math.round((start.getTime() - Date.now()) / 60000);
-    if (diffMin >= -60 && diffMin <= 0) {
+    const diffSec = Math.floor((start.getTime() - nowTs) / 1000);
+    if (diffSec >= -3600 && diffSec <= 0) {
       return { label: "Live Now", isLive: true };
     }
-    if (diffMin > 0 && diffMin < 60) {
-      return { label: `In ${diffMin}m`, isLive: false };
+    if (diffSec > 0 && diffSec < 3600) {
+      const mins = Math.floor(diffSec / 60);
+      const secs = String(diffSec % 60).padStart(2, "0");
+      return { label: `In ${mins}:${secs}`, isLive: false };
     }
+    const diffMin = Math.floor(diffSec / 60);
     if (diffMin >= 60 && diffMin < 1440) {
       const hrs = Math.floor(diffMin / 60);
       const mins = diffMin % 60;
@@ -225,6 +261,20 @@ export default function Dashboard() {
   const avatarInitial = currentUser.name
     ? currentUser.name.charAt(0).toUpperCase()
     : "T";
+
+  const currentHour = new Date(nowTs).getHours();
+  const timeGreeting =
+    currentHour < 12
+      ? "Good morning"
+      : currentHour < 17
+        ? "Good afternoon"
+        : "Good evening";
+  const timeGlowClass =
+    currentHour < 12
+      ? "from-amber-500/18 via-rose-900/6 to-transparent"
+      : currentHour < 17
+        ? "from-red-600/16 via-rose-900/6 to-transparent"
+        : "from-indigo-500/18 via-rose-900/6 to-transparent";
 
   // Compute 100% real dynamic metrics from live database state
   const { attendanceRate } = useMemo(() => {
@@ -260,8 +310,8 @@ export default function Dashboard() {
           paddingTop: "calc(1.5rem + env(safe-area-inset-top, 0px))",
         }}
       >
-        {/* Ambient background glow in dark mode */}
-        <div className="absolute top-0 left-0 right-0 h-64 bg-gradient-to-b from-red-600/15 via-rose-900/5 to-transparent pointer-events-none dark:block hidden" />
+        {/* Dynamic Time-of-Day Ambient Glow in Dark Mode */}
+        <div className={`absolute top-0 left-0 right-0 h-72 bg-gradient-to-b ${timeGlowClass} pointer-events-none dark:block hidden transition-colors duration-700`} />
 
         {/* Top Header Row */}
         <div className="flex items-center justify-between pt-1 relative z-40">
@@ -279,7 +329,7 @@ export default function Dashboard() {
                 <span className="text-base">👋</span>
               </h2>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight truncate mt-0.5">
-                {t("heresWhatsHappening")}
+                {timeGreeting} • {t("heresWhatsHappening")}
               </p>
             </div>
           </div>
@@ -427,7 +477,7 @@ export default function Dashboard() {
         )}
 
         {/* 2. Today's Classes Hero Card (Mobile) */}
-        <div className="bg-white dark:bg-gradient-to-br dark:from-[#151924] dark:to-[#0f131d] rounded-3xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800/90 shadow-md relative overflow-hidden">
+        <div className="bg-white dark:bg-gradient-to-br dark:from-[#151924] dark:to-[#0f131d] rounded-3xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800/90 dark:border-t-white/[0.12] shadow-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_14px_34px_-14px_rgba(0,0,0,0.55)] relative overflow-hidden">
           {/* Background Ambient Glows (matching same color palette) */}
           <div className="absolute -top-6 -left-6 w-36 h-36 bg-red-500/12 rounded-full blur-2xl pointer-events-none" />
           <div className="absolute -bottom-8 -right-6 w-36 h-36 bg-rose-500/10 rounded-full blur-2xl pointer-events-none" />
@@ -588,15 +638,19 @@ export default function Dashboard() {
                           </h4>
                           <div className="flex items-center gap-1.5 mt-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 min-w-0">
                             <span
-                              className={`w-2 h-2 rounded-full flex-shrink-0 ${getBatchAccent(batchName).dot}`}
-                              aria-hidden="true"
-                            />
-                            <span className="truncate">{batchName}</span>
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-[10px] font-bold leading-none max-w-[120px] ${getBatchAccent(batchName).bg} ${getBatchAccent(batchName).border} ${getBatchAccent(batchName).text}`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${getBatchAccent(batchName).dot}`}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{batchName}</span>
+                            </span>
                             {countdown && (
                               <span
-                                className={`ml-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold leading-none flex-shrink-0 ${
+                                className={`ml-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold leading-none flex-shrink-0 tabular-nums ${
                                   countdown.isLive
-                                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 animate-pulse"
                                     : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                                 }`}
                               >
@@ -689,7 +743,7 @@ export default function Dashboard() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
                 Collected
               </span>
-              <span className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white block mt-0.5 leading-none">
+              <span className="text-xl num-hero font-heading font-extrabold text-zinc-900 dark:text-white block mt-0.5 leading-none">
                 ₹{collectedAmount.toLocaleString("en-IN")}
               </span>
             </div>
@@ -705,7 +759,7 @@ export default function Dashboard() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400 block">
                 Pending
               </span>
-              <span className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white block mt-0.5 leading-none">
+              <span className="text-xl num-hero font-heading font-extrabold text-zinc-900 dark:text-white block mt-0.5 leading-none">
                 ₹{pendingAmount.toLocaleString("en-IN")}
               </span>
             </div>
