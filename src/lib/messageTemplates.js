@@ -136,3 +136,31 @@ export function buildProgressReportMessage(
       return `📊 *${student} — Monthly Progress Report (${month})*\nBatch: ${batch}\nAttendance: ${attendancePct}% (${presentDays} present, ${absentDays} absent)\nFee Status: ${hasDue ? `${dueAmt} pending` : "All Paid ✅"}\n\n— ${tutor}`;
   }
 }
+
+export function buildCredentialsMessage(
+  lang,
+  {
+    studentName,
+    loginId,
+    password,
+    tuitionName,
+    appName = "Setup Class",
+    appLink = "https://play.google.com/store/apps/details?id=com.bindatech.setupclass",
+  },
+) {
+  const student = studentName || "Student";
+  const tutor = tuitionName || "Tuition";
+
+  switch (lang) {
+    case "bn":
+      return `নমস্কার! *${tutor}*-এর স্টুডেন্ট অ্যাপে ${student}-এর লগইন তথ্য নিচে দেওয়া হলো:\nApp: ${appName}\nDownload: ${appLink}\n\nলগইন আইডি: ${loginId}\nপাসওয়ার্ড: ${password}\n\nধন্যবাদ — ${tutor}`;
+    case "banglish":
+      return `Nomoskar! *${tutor}*-er student app-e ${student}-er login details niche dewa holo:\nApp: ${appName}\nDownload: ${appLink}\n\nLogin ID: ${loginId}\nPassword: ${password}\n\nDhonnobad — ${tutor}`;
+    case "hi":
+      return `नमस्ते! *${tutor}* के स्टूडेंट ऐप में ${student} की लॉगिन जानकारी नीचे दी गई है:\nApp: ${appName}\nDownload: ${appLink}\n\nलॉगिन आईडी: ${loginId}\nपासवर्ड: ${password}\n\nधन्यवाद — ${tutor}`;
+    case "hinglish":
+      return `Namaste! *${tutor}* ke student app mein ${student} ke login details neeche diye gaye hain:\nApp: ${appName}\nDownload: ${appLink}\n\nLogin ID: ${loginId}\nPassword: ${password}\n\nDhanyavaad — ${tutor}`;
+    default:
+      return `Hello! Here are the student app login details for ${student} at *${tutor}*:\nApp: ${appName}\nDownload: ${appLink}\n\nLogin ID: ${loginId}\nPassword: ${password}\n\nThank you — ${tutor}`;
+  }
+}

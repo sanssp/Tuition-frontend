@@ -418,15 +418,22 @@ export default function OverdueStudents() {
                   )}
 
                   {/* Call Button */}
-                  {parentContact && (
-                    <a
-                      href={`tel:${parentContact}`}
-                      className="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-all active:scale-95 flex items-center justify-center flex-shrink-0 border border-zinc-200/60 dark:border-zinc-700/50"
-                      title="Call Parent"
-                    >
-                      <Phone className="w-4 h-4 text-zinc-600 dark:text-zinc-300" />
-                    </a>
-                  )}
+                  {parentContact && (() => {
+                    const digits = String(parentContact).replace(/\D/g, "");
+                    if (digits.length < 7) return null;
+                    const telNumber = digits.length === 10 ? `+91${digits}` : `+${digits}`;
+                    return (
+                      <a
+                        href={`tel:${telNumber}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-all active:scale-95 flex items-center justify-center flex-shrink-0 border border-zinc-200/60 dark:border-zinc-700/50"
+                        title={`Call Parent (${telNumber})`}
+                      >
+                        <Phone className="w-4 h-4 text-zinc-600 dark:text-zinc-300" />
+                      </a>
+                    );
+                  })()}
                 </div>
               </div>
             );

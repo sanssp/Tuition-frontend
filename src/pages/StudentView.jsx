@@ -7,7 +7,7 @@ import { Avatar } from '../components/ui/Avatar';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { SwipeToConfirm } from '../components/ui/SwipeToConfirm';
-import { buildProgressReportMessage, getSavedMessageLang } from '../lib/messageTemplates';
+import { buildProgressReportMessage, buildCredentialsMessage, getSavedMessageLang } from '../lib/messageTemplates';
 import { WhatsAppShareSheet } from '../components/common/WhatsAppShareSheet';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { StudentViewSkeleton } from '../components/ui/Skeleton';
@@ -53,6 +53,7 @@ export default function StudentView() {
   const navigate = useNavigate();
   const { toast, confirm } = useFeedback();
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
+  const [credSheetOpen, setCredSheetOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const {
     students,
@@ -376,12 +377,13 @@ export default function StudentView() {
 
   // Communication Handlers
   const cleanPhone = (student.phone || '').replace(/\D/g, '');
+  const telPhone = cleanPhone.length === 10 ? `+91${cleanPhone}` : cleanPhone ? `+${cleanPhone}` : '';
   const handleCall = () => {
-    if (!cleanPhone) {
+    if (!telPhone) {
       toast.warning("No phone number registered for this student.");
       return;
     }
-    window.location.href = `tel:${cleanPhone}`;
+    window.location.href = `tel:${telPhone}`;
   };
 
   const handleSMS = () => {
@@ -636,11 +638,49 @@ export default function StudentView() {
               <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-1 flex items-center gap-1.5 flex-wrap">
                 <span>{student.batchName}</span>
                 {student.class && <span>• {student.class}</span>}
-                {student.phone && <span>• {student.phone}</span>}
               </p>
               <p className="text-xs text-zinc-400 dark:text-zinc-500 font-mono mt-0.5">
                 ID: {(student.id || student._id || '').slice(-6).toUpperCase()}
               </p>
+              {(student.phone || student.parentPhone) && (() => {
+                const displayPhone = String(student.phone || student.parentPhone).trim();
+                const rawDigits = displayPhone.replace(/\D/g, '');
+                if (rawDigits.length < 7) return null;
+                const telNumber = rawDigits.length === 10
+                  ? `+91${rawDigits}`
+                  : displayPhone.startsWith('+')
+                    ? `+${rawDigits}`
+                    : `+91${rawDigits.slice(-10)}`;
+                return (
+                  <div className="mt-2 inline-flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(displayPhone).then(() => {
+                          toast.success(`Copied ${displayPhone}`);
+                        }).catch(() => {
+                          toast.info(displayPhone);
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 hover:border-red-500/35 active:scale-95 transition-all cursor-pointer"
+                      title="Tap to copy phone number"
+                    >
+                      <span>{displayPhone}</span>
+                      <Copy className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
+                    </button>
+                    <a
+                      href={`tel:${telNumber}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/25 text-xs font-bold text-emerald-700 dark:text-emerald-400 active:scale-95 transition-all"
+                      title={`Call ${student.name} (${telNumber})`}
+                    >
+                      <Phone className="w-3 h-3" />
+                      <span>Call</span>
+                    </a>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
@@ -732,16 +772,15 @@ export default function StudentView() {
               </div>
               <div className="flex items-center gap-1.5">
                 {shareCredentialsUrl && (
-                  <a
-                    href={shareCredentialsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition-colors"
-                    title="Share login on WhatsApp"
+                  <button
+                    type="button"
+                    onClick={() => setCredSheetOpen(true)}
+                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer"
+                    title="Preview & share login on WhatsApp"
                   >
                     <MessageCircle className="w-3 h-3" />
                     <span>Share</span>
-                  </a>
+                  </button>
                 )}
                 <Button size="sm" variant="ghost" onClick={copyCredentials} className="text-[11px] h-7 px-2 flex items-center gap-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
                   {copiedKey ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
@@ -760,6 +799,30 @@ export default function StudentView() {
                 <span className="text-xs font-mono font-bold text-zinc-900 dark:text-white">{student.password || 'Not set'}</span>
               </div>
             </div>
+
+            <WhatsAppShareSheet
+              isOpen={credSheetOpen}
+              onClose={() => setCredSheetOpen(false)}
+              title="Share Login Credentials"
+              subtitle={student.name || 'Student'}
+              phone={student.parentPhone || student.phone || ''}
+              buildMessage={(lang) => {
+                const tuitionName = (() => {
+                  try {
+                    return JSON.parse(localStorage.getItem('tutorProfile') || '{}').tuitionName || 'our Tuition';
+                  } catch {
+                    return 'our Tuition';
+                  }
+                })();
+                return buildCredentialsMessage(lang, {
+                  studentName: student.name || 'Student',
+                  loginId: student.email || student.phone || 'N/A',
+                  password: student.password || 'Not set',
+                  tuitionName,
+                  appName: 'Setup Class',
+                });
+              }}
+            />
           </div>
 
           {/* 30-Day Attendance Heatmap + Share Monthly Report */}
