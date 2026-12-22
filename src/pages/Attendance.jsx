@@ -338,22 +338,22 @@ export default function Attendance() {
               setAbsentAlertIdx(0);
               setAbsentAlertOpen(true);
             }}
-            className="w-full press-scale flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-500/30 text-left cursor-pointer"
+            className="w-full press-scale flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl bg-gradient-to-r from-red-500/15 via-rose-500/10 to-transparent border border-red-500/30 text-left cursor-pointer"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-red-500/20 text-red-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0">
                 <MessageCircle className="w-4 h-4 stroke-[2.3]" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-extrabold text-zinc-900 dark:text-white truncate">
                   {absentStudents.length} absent today — notify {absentStudents.length === 1 ? 'parent' : `all ${absentStudents.length} parents`}?
                 </p>
-                <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 truncate">
+                <p className="text-[11px] font-medium text-red-600 dark:text-rose-400 truncate">
                   1-tap WhatsApp alert broadcast
                 </p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+            <ChevronRight className="w-4 h-4 text-red-600 dark:text-rose-400 flex-shrink-0" />
           </button>
         )}
 
@@ -828,7 +828,7 @@ export default function Attendance() {
                 setAbsentAlertIdx(0);
                 setAbsentAlertOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/12 hover:bg-red-500/20 border border-red-500/30 text-red-600 dark:text-rose-400 text-xs font-bold transition-all cursor-pointer"
             >
               <MessageCircle className="w-4 h-4" />
               <span>Notify {absentStudents.length} Absent {absentStudents.length === 1 ? 'Parent' : 'Parents'} on WhatsApp</span>
@@ -866,7 +866,7 @@ export default function Attendance() {
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-red-600 dark:text-rose-400">
                     Absent Alert • {safeIdx + 1} of {absentStudents.length}
                   </span>
                   <h3 className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white mt-0.5">
@@ -884,7 +884,7 @@ export default function Attendance() {
 
               <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-300"
                   style={{ width: `${Math.round(((safeIdx + 1) / absentStudents.length) * 100)}%` }}
                 />
               </div>
