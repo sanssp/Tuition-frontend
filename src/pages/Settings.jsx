@@ -26,7 +26,6 @@ import {
   IndianRupee, 
   Clock, 
   Megaphone, 
-  Star,
   Sparkles,
   Award,
   ChevronRight,
@@ -39,7 +38,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 
-function Toggle({ enabled, onChange }) {
+function Toggle({ enabled, onChange, label }) {
   return (
     <button
       type="button"
@@ -47,12 +46,12 @@ function Toggle({ enabled, onChange }) {
         enabled 
           ? 'bg-red-600 shadow-[0_0_14px_rgba(239,68,68,0.6)]' 
           : 'bg-zinc-200 dark:bg-zinc-800/90'
-      } relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-all duration-200 ease-in-out focus:outline-none`}
+      } relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#101420]`}
       role="switch"
       aria-checked={enabled}
+      aria-label={label}
       onClick={() => onChange(!enabled)}
     >
-      <span className="sr-only">Toggle setting</span>
       <span
         aria-hidden="true"
         className={`${
@@ -145,7 +144,7 @@ export default function Settings() {
   const activeStudentsCount = students.filter(s => s.status === 'Active').length;
 
   return (
-    <div className="space-y-4 max-w-4xl mx-auto pb-36">
+    <div className="space-y-5 max-w-4xl mx-auto pb-36">
       
       {/* ========================================================================= */}
       {/* 1. TOP MOBILE APP HEADER */}
@@ -160,9 +159,14 @@ export default function Settings() {
             <ArrowLeft className="w-4.5 h-4.5 stroke-[2.2]" />
           </button>
           <div className="min-w-0 truncate">
-            <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-tight truncate">
-              Profile & Settings
-            </h1>
+            <div className="min-w-0">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-red-600 dark:text-red-400 leading-none mb-1">
+                Account
+              </p>
+              <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight leading-tight truncate">
+                Profile & Settings
+              </h1>
+            </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-none mt-0.5 truncate">
               Manage your account and preferences
             </p>
@@ -175,17 +179,17 @@ export default function Settings() {
       {/* ========================================================================= */}
       {/* 2. TEACHER PROFILE HERO CARD (App-Style Glass Container) */}
       {/* ========================================================================= */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-white to-zinc-50 dark:from-[#101420] dark:to-[#0c0f18] rounded-[28px] p-5 border border-zinc-200/90 dark:border-zinc-800/90 shadow-sm space-y-4">
+      <section aria-label="Tutor profile" className="relative overflow-hidden bg-gradient-to-br from-white via-white to-rose-50/70 dark:from-[#141824] dark:via-[#101420] dark:to-[#150e16] rounded-[28px] p-4 sm:p-5 border border-zinc-200/90 dark:border-white/[0.08] shadow-sm shadow-zinc-900/5 dark:shadow-black/25 space-y-4">
         
         {/* Subtle Ambient Red Glow in Background */}
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-red-500/10 dark:bg-red-600/10 blur-3xl pointer-events-none" />
 
         {/* Top Profile Details Row */}
-        <div className="flex items-center gap-4 relative z-10">
+        <div className="flex items-center gap-3.5 sm:gap-4 relative z-10">
           
           {/* Glowing Circular Avatar with Verified Badge */}
           <div className="relative flex-shrink-0">
-            <div className="w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 shadow-[0_0_20px_rgba(239,68,68,0.4)] flex items-center justify-center">
+            <div className="w-[68px] h-[68px] rounded-full p-[2.5px] bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 shadow-[0_8px_24px_rgba(239,68,68,0.22)] flex items-center justify-center">
               <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center font-heading font-extrabold text-white text-xl tracking-tight shadow-inner">
                 {getInitials(currentUser.name)}
               </div>
@@ -202,25 +206,21 @@ export default function Settings() {
               <h2 className="text-lg font-heading font-extrabold text-zinc-900 dark:text-white capitalize tracking-tight truncate">
                 {currentUser.name || 'Sanjit'}
               </h2>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold border border-emerald-500/30 shadow-sm">
+              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 Active Teacher
               </span>
             </div>
 
-            {/* Rating / Meta Line */}
-            <div className="flex items-center gap-2 mt-1">
-              <div className="inline-flex items-center gap-1 bg-amber-500/10 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-md text-xs font-extrabold border border-amber-500/20">
-                <Star className="w-3 h-3 fill-current" />
-                <span>4.9</span>
+            <div className="flex flex-col gap-1 mt-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 min-w-0">
+                <Building2 className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
+                <span className="truncate">{currentUser.tuitionName || 'Setupclass Tuition Hub'}</span>
               </div>
-              <span className="text-xs text-zinc-400 dark:text-zinc-500 font-medium">(128 reviews)</span>
-            </div>
-
-            {/* Email Line */}
-            <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mt-1 truncate">
-              <Mail className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
-              <span className="truncate">{currentUser.email || 'sanjitpal1234@gmail.com'}</span>
+              <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 min-w-0">
+                <Mail className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
+                <span className="truncate">{currentUser.email || 'sanjitpal1234@gmail.com'}</span>
+              </div>
             </div>
           </div>
 
@@ -228,8 +228,9 @@ export default function Settings() {
 
         {/* Edit Profile Action Button */}
         <button
+          type="button"
           onClick={handleOpenEditModal}
-          className="w-full py-2.5 px-4 rounded-2xl bg-red-500/10 hover:bg-red-500/15 dark:bg-red-500/10 dark:hover:bg-red-500/20 border border-red-500/30 text-red-600 dark:text-red-400 active:scale-[0.98] transition-all font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm relative z-10"
+          className="w-full py-2.5 px-4 rounded-2xl bg-red-600 hover:bg-red-700 dark:bg-red-500/10 dark:hover:bg-red-500/15 border border-red-600 dark:border-red-500/25 text-white dark:text-red-300 active:scale-[0.98] transition-all font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-red-600/15 relative z-10"
         >
           <Edit2 className="w-3.5 h-3.5" />
           <span>Edit Profile</span>
@@ -239,30 +240,30 @@ export default function Settings() {
         <div className="grid grid-cols-2 gap-2.5 pt-1 relative z-10">
           
           {/* Card 1: Assigned Batches */}
-          <div className="bg-zinc-50/80 dark:bg-[#151a26]/90 border border-zinc-200/70 dark:border-zinc-800/80 rounded-2xl p-3 flex items-center gap-3 shadow-sm hover:border-red-500/30 transition-all">
-            <div className="w-10 h-10 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0 border border-red-500/20 shadow-inner">
-              <BookOpen className="w-5 h-5" />
+          <div className="bg-white/75 dark:bg-[#151a26]/90 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm hover:border-red-500/30 transition-all">
+            <div className="w-9 h-9 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0 border border-red-500/15">
+              <BookOpen className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-[9px] font-extrabold text-zinc-400 dark:text-zinc-400 uppercase tracking-wider block leading-tight">
+              <span className="text-[9px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-[0.08em] block leading-tight">
                 ASSIGNED BATCHES
               </span>
-              <span className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white block mt-0.5 leading-none">
+              <span className="text-xl font-heading font-bold text-zinc-900 dark:text-white block mt-1 leading-none tabular-nums">
                 {batches.length}
               </span>
             </div>
           </div>
 
           {/* Card 2: Active Students */}
-          <div className="bg-zinc-50/80 dark:bg-[#151a26]/90 border border-zinc-200/70 dark:border-zinc-800/80 rounded-2xl p-3 flex items-center gap-3 shadow-sm hover:border-blue-500/30 transition-all">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-500/20 shadow-inner">
-              <Users className="w-5 h-5" />
+          <div className="bg-white/75 dark:bg-[#151a26]/90 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm hover:border-blue-500/30 transition-all">
+            <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-500/15">
+              <Users className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-[9px] font-extrabold text-zinc-400 dark:text-zinc-400 uppercase tracking-wider block leading-tight">
+              <span className="text-[9px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-[0.08em] block leading-tight">
                 ACTIVE STUDENTS
               </span>
-              <span className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white block mt-0.5 leading-none">
+              <span className="text-xl font-heading font-bold text-zinc-900 dark:text-white block mt-1 leading-none tabular-nums">
                 {activeStudentsCount}
               </span>
             </div>
@@ -270,7 +271,7 @@ export default function Settings() {
 
         </div>
 
-      </div>
+      </section>
 
       {/* ========================================================================= */}
       {/* LANGUAGE PREFERENCE (English / Bengali / Hindi)                           */}
@@ -280,96 +281,96 @@ export default function Settings() {
       {/* ========================================================================= */}
       {/* 3. NOTIFICATION PREFERENCES (App-Style Grouped List) */}
       {/* ========================================================================= */}
-      <div className="bg-white dark:bg-[#101420] rounded-[28px] p-5 border border-zinc-200/90 dark:border-zinc-800/90 shadow-sm space-y-3">
+      <section aria-labelledby="notification-preferences-title" className="bg-white dark:bg-[#101420] rounded-[28px] p-4 sm:p-5 border border-zinc-200/90 dark:border-white/[0.08] shadow-sm space-y-3">
         
         {/* Card Title */}
         <div className="flex items-center gap-2 mb-2">
           <div className="w-7 h-7 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center border border-red-500/20 shadow-sm">
             <Bell className="w-3.5 h-3.5" />
           </div>
-          <h3 className="text-sm font-heading font-extrabold text-zinc-900 dark:text-white">
+          <h3 id="notification-preferences-title" className="text-sm font-heading font-extrabold text-zinc-900 dark:text-white">
             Notification Preferences
           </h3>
         </div>
 
         {/* 4 Preference Rows */}
-        <div className="space-y-2.5">
+        <div className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 overflow-hidden bg-zinc-50/70 dark:bg-[#151a26]/60">
           
           {/* Row 1: Attendance Reminders */}
-          <div className="bg-zinc-50/90 dark:bg-[#151a26]/90 rounded-2xl p-3.5 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between gap-3 transition-all hover:border-zinc-300 dark:hover:border-zinc-700">
+          <div className="px-3 py-3 bg-transparent flex items-center justify-between gap-3 transition-colors hover:bg-white/70 dark:hover:bg-white/[0.025]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#101420] text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#101420] text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0 border border-zinc-200/80 dark:border-zinc-800">
                 <Calendar className="w-4.5 h-4.5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-zinc-900 dark:text-white leading-tight">
+                <p className="text-[13px] font-semibold text-zinc-900 dark:text-white leading-tight">
                   Attendance Reminders
                 </p>
-                <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug mt-1">
                   Get notified when attendance is not marked for a class.
                 </p>
               </div>
             </div>
-            <Toggle enabled={settings.attendanceReminders} onChange={handleToggle('attendanceReminders')} />
+            <Toggle label="Attendance reminders" enabled={settings.attendanceReminders} onChange={handleToggle('attendanceReminders')} />
           </div>
 
           {/* Row 2: Fee Reminders */}
-          <div className="bg-zinc-50/90 dark:bg-[#151a26]/90 rounded-2xl p-3.5 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between gap-3 transition-all hover:border-zinc-300 dark:hover:border-zinc-700">
+          <div className="px-3 py-3 bg-transparent flex items-center justify-between gap-3 transition-colors hover:bg-white/70 dark:hover:bg-white/[0.025]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#101420] text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#101420] text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 border border-zinc-200/80 dark:border-zinc-800">
                 <IndianRupee className="w-4.5 h-4.5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-zinc-900 dark:text-white leading-tight">
+                <p className="text-[13px] font-semibold text-zinc-900 dark:text-white leading-tight">
                   Fee Reminders
                 </p>
-                <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug mt-1">
                   Automatic notifications for pending and overdue tuition fees.
                 </p>
               </div>
             </div>
-            <Toggle enabled={settings.feeReminders} onChange={handleToggle('feeReminders')} />
+            <Toggle label="Fee reminders" enabled={settings.feeReminders} onChange={handleToggle('feeReminders')} />
           </div>
 
           {/* Row 3: Class Reminders */}
-          <div className="bg-zinc-50/90 dark:bg-[#151a26]/90 rounded-2xl p-3.5 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between gap-3 transition-all hover:border-zinc-300 dark:hover:border-zinc-700">
+          <div className="px-3 py-3 bg-transparent flex items-center justify-between gap-3 transition-colors hover:bg-white/70 dark:hover:bg-white/[0.025]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#101420] text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#101420] text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 border border-zinc-200/80 dark:border-zinc-800">
                 <Clock className="w-4.5 h-4.5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-zinc-900 dark:text-white leading-tight">
+                <p className="text-[13px] font-semibold text-zinc-900 dark:text-white leading-tight">
                   Class Reminders
                 </p>
-                <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug mt-1">
                   Receive an alert 15 minutes before scheduled lectures.
                 </p>
               </div>
             </div>
-            <Toggle enabled={settings.classReminders} onChange={handleToggle('classReminders')} />
+            <Toggle label="Class reminders" enabled={settings.classReminders} onChange={handleToggle('classReminders')} />
           </div>
 
           {/* Row 4: Notice & Broadcast Alerts */}
-          <div className="bg-zinc-50/90 dark:bg-[#151a26]/90 rounded-2xl p-3.5 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between gap-3 transition-all hover:border-zinc-300 dark:hover:border-zinc-700">
+          <div className="px-3 py-3 bg-transparent flex items-center justify-between gap-3 transition-colors hover:bg-white/70 dark:hover:bg-white/[0.025]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#101420] text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#101420] text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0 border border-zinc-200/80 dark:border-zinc-800">
                 <Megaphone className="w-4.5 h-4.5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-zinc-900 dark:text-white leading-tight">
+                <p className="text-[13px] font-semibold text-zinc-900 dark:text-white leading-tight">
                   Notice & Broadcast Alerts
                 </p>
-                <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug mt-1">
                   Notify immediately when an announcement is sent.
                 </p>
               </div>
             </div>
-            <Toggle enabled={settings.noticeAlerts} onChange={handleToggle('noticeAlerts')} />
+            <Toggle label="Notice and broadcast alerts" enabled={settings.noticeAlerts} onChange={handleToggle('noticeAlerts')} />
           </div>
 
         </div>
 
-      </div>
+      </section>
 
       {/* ========================================================================= */}
       {/* 4. APPEARANCE & THEME (App-Style Visual Preview Cards) */}
