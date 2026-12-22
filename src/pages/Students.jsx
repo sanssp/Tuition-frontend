@@ -488,24 +488,15 @@ export default function Students() {
                   {/* Right: Spaced Actions (Call | Edit | Open Profile) */}
                   <div className="flex items-center gap-2 flex-shrink-0">
                     {(student.phone || student.parentPhone) && (() => {
-                      const callNumber = String(student.phone || student.parentPhone).replace(/[^0-9+]/g, "");
-                      if (!callNumber) return null;
+                      const raw = String(student.phone || student.parentPhone).trim();
+                      const digits = raw.replace(/[^0-9+]/g, "");
+                      if (!digits || digits.replace(/\+/g, "").length < 7) return null;
                       return (
                         <a
-                          href={`tel:${callNumber}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            const telUrl = `tel:${callNumber}`;
-                            try {
-                              window.location.assign(telUrl);
-                            } catch {
-                              window.open(telUrl, "_self");
-                            }
-                            toast.info(`Dialing ${callNumber}...`);
-                          }}
+                          href={`tel:${digits}`}
+                          onClick={(e) => e.stopPropagation()}
                           className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer"
-                          title={`Call ${student.name}`}
+                          title={`Call ${student.name} (${digits})`}
                           aria-label={`Call ${student.name}`}
                         >
                           <Phone className="w-4 h-4" />
@@ -561,7 +552,7 @@ export default function Students() {
         </div>
 
         {/* Showing students count */}
-        <div className="text-center py-2 pb-10 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+        <div className="text-center py-2 pb-28 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
           Showing {filteredStudents.length}{" "}
           {filteredStudents.length === 1 ? "student" : "students"}
         </div>
