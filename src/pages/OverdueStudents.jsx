@@ -18,7 +18,7 @@ import {
 import { Button } from "../components/ui/Button";
 import { CollectPaymentModal } from "../components/fees/CollectPaymentModal";
 import { useFeedback } from "../context/FeedbackContext";
-import { buildUpiLink, getTutorProfile, getTutorUpiId } from "../lib/upi";
+import { buildUpiLink, buildUpiQrUrl, getTutorProfile, getTutorUpiId } from "../lib/upi";
 import { buildFeeReminderMessage, getSavedMessageLang } from "../lib/messageTemplates";
 import { MessageLanguagePicker } from "../components/common/MessageLanguagePicker";
 
@@ -523,6 +523,44 @@ export default function OverdueStudents() {
                   className="w-full rounded-2xl bg-zinc-50 dark:bg-[#0c0f18] border border-zinc-200 dark:border-zinc-800 px-3.5 py-2.5 text-xs text-zinc-900 dark:text-zinc-100 leading-relaxed focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 resize-none"
                 />
               </div>
+
+              {(() => {
+                const upiId = getTutorUpiId();
+                if (!upiId) return null;
+                const tutor = getTutorProfile();
+                const link = buildUpiLink({
+                  upiId,
+                  name: tutor.tuitionName || tutor.name || "Tuition",
+                  amount: dueAmt,
+                  note: `Fee for ${current.name}`,
+                });
+                const qrUrl = buildUpiQrUrl(link, 240);
+                return (
+                  <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-emerald-500/[0.06] dark:bg-emerald-500/10 border border-emerald-500/25">
+                    <img
+                      src={qrUrl}
+                      alt="UPI Payment QR"
+                      className="w-14 h-14 rounded-xl bg-white p-1 border border-zinc-200/80 flex-shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
+                        UPI Scanner Ready
+                      </span>
+                      <span className="text-xs font-mono font-bold text-zinc-900 dark:text-white truncate block">
+                        {upiId}
+                      </span>
+                    </div>
+                    <a
+                      href={qrUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1.5 rounded-xl bg-emerald-600/12 border border-emerald-500/25 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 flex-shrink-0"
+                    >
+                      Open QR
+                    </a>
+                  </div>
+                );
+              })()}
 
               <div className="flex items-center gap-2.5 pt-1">
                 <button

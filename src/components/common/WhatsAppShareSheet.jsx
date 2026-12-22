@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { X, MessageCircle } from "lucide-react";
+import { createPortal } from "react-dom";
+import { X, MessageCircle, QrCode, Copy, Check, ExternalLink } from "lucide-react";
 import { MessageLanguagePicker } from "./MessageLanguagePicker";
 import { getSavedMessageLang } from "../../lib/messageTemplates";
+import { buildUpiQrUrl } from "../../lib/upi";
 
 export function WhatsAppShareSheet({
   isOpen,
@@ -9,11 +11,15 @@ export function WhatsAppShareSheet({
   title = "Send on WhatsApp",
   subtitle = "",
   phone = "",
+  upiId = "",
+  upiLink = "",
   buildMessage,
   initialLang,
 }) {
   const [lang, setLang] = useState(() => initialLang || getSavedMessageLang());
   const [text, setText] = useState("");
+  const [copiedUpi, setCopiedUpi] = useState(false);
+  const qrUrl = upiLink ? buildUpiQrUrl(upiLink, 260) : "";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -40,8 +46,8 @@ export function WhatsAppShareSheet({
     ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
     : `https://wa.me/?text=${encodeURIComponent(text)}`;
 
-  return (
-    <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center">
+  return createPortal(
+    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center">
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
         onClick={onClose}
@@ -97,12 +103,55 @@ export function WhatsAppShareSheet({
             </span>
           </div>
           <textarea
-            rows={5}
+            rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="w-full rounded-2xl bg-zinc-50 dark:bg-[#0c0f18] border border-zinc-200 dark:border-zinc-800 px-3.5 py-3 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 leading-relaxed focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 resize-none"
+            className="w-full rounded-2xl bg-zinc-50 dark:bg-[#0c0f18] border border-zinc-200 dark:border-zinc-800 px-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 leading-relaxed focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 resize-none"
           />
         </div>
+
+        {/* Optional Scannable UPI QR Card */}
+        {qrUrl && (
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-500/[0.06] dark:bg-emerald-500/10 border border-emerald-500/25">
+            <img
+              src={qrUrl}
+              alt="UPI Payment QR"
+              className="w-16 h-16 rounded-xl bg-white p-1 border border-zinc-200/80 flex-shrink-0"
+            />
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <QrCode className="w-3.5 h-3.5" />
+                <span>UPI Scanner Ready</span>
+              </div>
+              <p className="text-xs font-mono font-bold text-zinc-900 dark:text-white truncate">
+                {upiId}
+              </p>
+              <div className="flex items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(upiId).catch(() => {});
+                    setCopiedUpi(true);
+                    setTimeout(() => setCopiedUpi(false), 1800);
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold text-zinc-700 dark:text-zinc-200 hover:border-emerald-500/40 cursor-pointer"
+                >
+                  {copiedUpi ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                  {copiedUpi ? "Copied" : "Copy UPI"}
+                </button>
+                <a
+                  href={qrUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600/12 border border-emerald-500/25 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Open QR
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Footer Actions */}
         <div className="flex items-center gap-2.5 pt-1">
@@ -129,6 +178,7 @@ export function WhatsAppShareSheet({
           </a>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

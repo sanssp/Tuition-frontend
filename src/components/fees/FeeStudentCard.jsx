@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IndianRupee } from 'lucide-react';
+import { IndianRupee, MessageCircle } from 'lucide-react';
+import { WhatsAppShareSheet } from '../common/WhatsAppShareSheet';
+import { buildFeeReminderMessage } from '../../lib/messageTemplates';
+import { buildUpiLink, getTutorProfile, getTutorUpiId } from '../../lib/upi';
 
 function getInitials(name) {
   if (!name) return 'ST';
@@ -15,9 +18,11 @@ function getInitials(name) {
 
 export function FeeStudentCard({ student, onCollect, isSubmitting }) {
   const navigate = useNavigate();
+  const [remindOpen, setRemindOpen] = useState(false);
   const remaining = student.remainingBalance || student.monthlyFee || 0;
   const isPartial = student.totalPaidThisMonth > 0 && student.computedFeeStatus !== 'Paid';
   const studentId = student._id || student.id;
+  const contactPhone = student.parentPhone || student.phone || '';
 
   return (
     <div className="bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xl rounded-xl border border-zinc-200/50 dark:border-white/5 shadow-md shadow-black/5 dark:shadow-black/40 p-4 flex items-center gap-3 sm:gap-4 transition-all hover:border-zinc-300 dark:hover:border-zinc-700">
@@ -54,16 +59,70 @@ export function FeeStudentCard({ student, onCollect, isSubmitting }) {
         </p>
       </div>
 
-      {/* Collect Button */}
-      <button
-        type="button"
-        onClick={() => onCollect(student)}
-        disabled={isSubmitting}
-        className="flex-shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition-all text-white text-xs sm:text-sm font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none flex items-center gap-1.5"
-      >
-        <IndianRupee className="w-3.5 h-3.5 hidden sm:block" />
-        <span>Collect</span>
-      </button>
+      {/* Actions: WhatsApp Remind + Collect */}
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        {contactPhone && (
+          <button
+            type="button"
+            onClick={() => setRemindOpen(true)}
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+            title={`Send Fee Reminder to ${student.name}`}
+            aria-label={`Send Fee Reminder to ${student.name}`}
+          >
+            <MessageCircle className="w-4 h-4" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => onCollect(student)}
+          disabled={isSubmitting}
+          className="flex-shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition-all text-white text-xs sm:text-sm font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none flex items-center gap-1.5 cursor-pointer"
+        >
+          <IndianRupee className="w-3.5 h-3.5 hidden sm:block" />
+          <span>Collect</span>
+        </button>
+      </div>
+
+      <WhatsAppShareSheet
+        isOpen={remindOpen}
+        onClose={() => setRemindOpen(false)}
+        title="Send Fee Reminder"
+        subtitle={student.name || 'Student'}
+        phone={contactPhone}
+        upiId={getTutorUpiId()}
+        upiLink={(() => {
+          const tutor = getTutorProfile();
+          const upiId = getTutorUpiId();
+          return upiId
+            ? buildUpiLink({
+                upiId,
+                name: tutor.tuitionName || tutor.name || 'Tuition',
+                amount: remaining,
+                note: `Fee for ${student.name}`,
+              })
+            : '';
+        })()}
+        buildMessage={(lang) => {
+          const tutor = getTutorProfile();
+          const upiId = getTutorUpiId();
+          const upiLink = upiId
+            ? buildUpiLink({
+                upiId,
+                name: tutor.tuitionName || tutor.name || 'Tuition',
+                amount: remaining,
+                note: `Fee for ${student.name}`,
+              })
+            : '';
+          return buildFeeReminderMessage(lang, {
+            parentName: student.parentName || student.name,
+            studentName: student.name,
+            amount: remaining,
+            upiId,
+            upiLink,
+            tuitionName: tutor.tuitionName || tutor.name || 'Tuition',
+          });
+        }}
+      />
     </div>
   );
 }
