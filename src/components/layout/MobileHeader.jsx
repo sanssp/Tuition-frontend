@@ -19,7 +19,7 @@ export function MobileHeaderActions() {
       <button
         type="button"
         onClick={toggleTheme}
-        className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#141824]/90 border border-zinc-200/80 dark:border-white/[0.09] shadow-sm flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:border-amber-400/40 active:scale-90 transition-all backdrop-blur-md cursor-pointer"
+        className="liquid-glass w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 cursor-pointer"
         title="Toggle Theme"
       >
         {theme === "dark" ? (
@@ -32,7 +32,7 @@ export function MobileHeaderActions() {
       <button
         type="button"
         onClick={() => navigate("/notifications")}
-        className="relative w-9 h-9 rounded-full bg-white/90 dark:bg-[#141824]/90 border border-zinc-200/80 dark:border-white/[0.09] shadow-sm flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:border-red-500/35 active:scale-90 transition-all backdrop-blur-md cursor-pointer"
+        className="liquid-glass !overflow-visible relative w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 cursor-pointer"
         title="Notifications"
       >
         <Bell className="w-4 h-4 stroke-[2.2]" />

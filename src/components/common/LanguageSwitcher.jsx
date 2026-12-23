@@ -34,7 +34,7 @@ export function LanguageSwitcher({ variant = "card", tone = "default" }) {
         ? "inline-flex items-center gap-1 h-9 px-2.5 rounded-full bg-white/15 hover:bg-white/25 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] active:scale-95 text-white transition-all border border-white/20 dark:border-white/15 backdrop-blur-md cursor-pointer"
         : tone === "navbar"
           ? "inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-zinc-200/70 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.1] border border-black/5 dark:border-white/10 text-zinc-700 dark:text-zinc-200 active:scale-95 transition-all cursor-pointer"
-          : "inline-flex items-center gap-1 h-9 px-2.5 rounded-full bg-white/90 dark:bg-[#141824]/90 hover:bg-zinc-50 dark:hover:bg-[#1b2030] border border-zinc-200/80 dark:border-white/[0.09] shadow-sm text-zinc-700 dark:text-zinc-100 hover:border-red-500/35 active:scale-95 transition-all backdrop-blur-md cursor-pointer";
+          : "liquid-glass inline-flex items-center gap-1 h-9 px-2.5 rounded-full text-zinc-800 dark:text-zinc-100 cursor-pointer";
 
     return (
       <div className="relative notranslate flex-shrink-0" ref={dropdownRef}>

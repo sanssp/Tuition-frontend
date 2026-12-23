@@ -3,11 +3,11 @@ import { cn } from '../../lib/utils';
 
 export const Button = React.forwardRef(({ className, variant = 'primary', size = 'default', children, ...props }, ref) => {
   const variants = {
-    primary: 'bg-gradient-to-br from-red-500 to-red-600 shadow-[0_0_15px_rgba(239,68,68,0.2)] dark:shadow-[0_0_15px_rgba(239,68,68,0.3)] hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] border border-red-500/50 text-white hover:from-red-600 hover:to-red-700',
-    secondary: 'bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xl text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-white/5 hover:bg-gray-50 dark:hover:bg-[#030303]/80 shadow-sm shadow-black/5 dark:shadow-black/40',
-    outline: 'border border-red-500 text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30',
-    ghost: 'text-zinc-700 dark:text-zinc-300 hover:bg-gray-100 dark:bg-zinc-800',
-    danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm shadow-black/5 dark:shadow-black/40',
+    primary: 'liquid-glass-red text-white',
+    secondary: 'liquid-glass text-zinc-800 dark:text-zinc-100',
+    outline: 'liquid-glass text-red-600 dark:text-rose-300 border-red-500/35 dark:border-red-400/35 hover:bg-red-500/10',
+    ghost: 'text-zinc-700 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all',
+    danger: 'liquid-glass-red text-white',
   };
 
   const sizes = {
@@ -21,7 +21,7 @@ export const Button = React.forwardRef(({ className, variant = 'primary', size =
     <button
       ref={ref}
       className={cn(
-        'inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex items-center justify-center rounded-full font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
         variants[variant],
         sizes[size],
         className

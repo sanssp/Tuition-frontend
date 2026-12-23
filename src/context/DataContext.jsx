@@ -6,6 +6,7 @@ import { feeService } from "../services/feeService";
 import { activityService } from "../services/activityService";
 import { announcementService } from "../services/announcementService";
 import { notificationService } from "../services/notificationService";
+import { fireConfetti } from "../lib/confetti";
 
 const DataContext = createContext();
 
@@ -88,6 +89,7 @@ export function DataProvider({ children }) {
   const addStudent = async (studentData) => {
     const newStudent = await studentService.create(studentData);
     setStudents((prev) => [newStudent, ...prev]);
+    fireConfetti({ particleCount: 80, spread: 90 });
   };
 
   const updateStudent = async (id, updatedData) => {
@@ -123,6 +125,7 @@ export function DataProvider({ children }) {
   const addBatch = async (batchData) => {
     const newBatch = await batchService.create(batchData);
     setBatches((prev) => [newBatch, ...prev]);
+    fireConfetti({ particleCount: 75, spread: 85 });
   };
 
   const updateBatch = async (id, updatedData) => {
@@ -153,6 +156,7 @@ export function DataProvider({ children }) {
   const addScheduleClass = async (classData) => {
     const created = await classService.create(classData);
     setScheduleClasses((prev) => [...prev, created]);
+    fireConfetti({ particleCount: 65, spread: 80 });
     return created;
   };
 
@@ -162,6 +166,7 @@ export function DataProvider({ children }) {
       const formatted = res.classes.map((c) => ({ ...c, id: c._id }));
       setScheduleClasses((prev) => [...prev, ...formatted]);
     }
+    fireConfetti({ particleCount: 85, spread: 95 });
     return res;
   };
 
@@ -245,6 +250,7 @@ export function DataProvider({ children }) {
         );
       }
       await Promise.all([refreshData(), getOverdueStudents()]);
+      fireConfetti({ particleCount: 90, spread: 100 });
       return res;
     } catch (err) {
       setFeePayments(prevPayments);
@@ -301,6 +307,7 @@ export function DataProvider({ children }) {
     try {
       const res = await feeService.updatePayment(studentId, month, amount);
       await Promise.all([refreshData(), getOverdueStudents()]);
+      fireConfetti({ particleCount: 90, spread: 100 });
       return res;
     } catch (err) {
       setFeePayments(prevPayments);

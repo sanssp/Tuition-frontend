@@ -608,7 +608,7 @@ export function StudentLayout() {
         {/* MOBILE BOTTOM NAVIGATION BAR */}
         {/* ========================================================================= */}
         <div 
-          className="md:hidden fixed bottom-0 left-0 right-0 z-50 w-full bg-white/95 dark:bg-[#0c0f17]/95 backdrop-blur-2xl border-t border-zinc-200/80 dark:border-zinc-800/80 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_25px_rgba(0,0,0,0.5)]"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-50 w-full bg-white/78 dark:bg-[#0c0f17]/78 backdrop-blur-2xl backdrop-saturate-150 border-t border-white/80 dark:border-white/[0.12] shadow-[0_-8px_32px_rgba(15,23,42,0.08)] dark:shadow-[0_-8px_32px_rgba(0,0,0,0.55)]"
           style={{
             height: 'calc(3.75rem + env(safe-area-inset-bottom, 0px))',
             paddingBottom: 'env(safe-area-inset-bottom, 0px)'

@@ -384,7 +384,7 @@ export default function Dashboard() {
           {/* Batches Card */}
           <div
             onClick={() => navigate("/batches")}
-            className="bg-white dark:bg-[#131722] hover:bg-zinc-50 dark:hover:bg-[#181d2b] active:scale-95 transition-all rounded-2xl p-3 border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm cursor-pointer flex flex-col justify-between"
+            className="glass-hero hover:bg-white/90 dark:hover:bg-[#181d2b]/85 active:scale-95 transition-all rounded-2xl p-3 cursor-pointer flex flex-col justify-between"
           >
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 rounded-xl bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-500 flex items-center justify-center flex-shrink-0">
@@ -408,7 +408,7 @@ export default function Dashboard() {
           {/* Students Card */}
           <div
             onClick={() => navigate("/students")}
-            className="bg-white dark:bg-[#131722] hover:bg-zinc-50 dark:hover:bg-[#181d2b] active:scale-95 transition-all rounded-2xl p-3 border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm cursor-pointer flex flex-col justify-between"
+            className="glass-hero hover:bg-white/90 dark:hover:bg-[#181d2b]/85 active:scale-95 transition-all rounded-2xl p-3 cursor-pointer flex flex-col justify-between"
           >
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 rounded-xl bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-500 flex items-center justify-center flex-shrink-0">
@@ -432,7 +432,7 @@ export default function Dashboard() {
           {/* Homework Card */}
           <div
             onClick={() => navigate("/homework")}
-            className="bg-white dark:bg-[#131722] hover:bg-zinc-50 dark:hover:bg-[#181d2b] active:scale-95 transition-all rounded-2xl p-3 border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm cursor-pointer flex flex-col justify-between"
+            className="glass-hero hover:bg-white/90 dark:hover:bg-[#181d2b]/85 active:scale-95 transition-all rounded-2xl p-3 cursor-pointer flex flex-col justify-between"
           >
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 rounded-xl bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-500 flex items-center justify-center flex-shrink-0">
@@ -522,7 +522,7 @@ export default function Dashboard() {
         )}
 
         {/* 2. Today's Classes Hero Card (Mobile) */}
-        <div className="bg-white dark:bg-gradient-to-br dark:from-[#151924] dark:to-[#0f131d] rounded-3xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800/90 dark:border-t-white/[0.12] shadow-md dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_14px_34px_-14px_rgba(0,0,0,0.55)] relative overflow-hidden">
+        <div className="glass-hero rounded-3xl p-4 sm:p-5 relative overflow-hidden">
           {/* Background Ambient Glows (matching same color palette) */}
           <div className="absolute -top-6 -left-6 w-36 h-36 bg-red-500/12 rounded-full blur-2xl pointer-events-none" />
           <div className="absolute -bottom-8 -right-6 w-36 h-36 bg-rose-500/10 rounded-full blur-2xl pointer-events-none" />

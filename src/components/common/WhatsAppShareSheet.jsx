@@ -52,7 +52,7 @@ export function WhatsAppShareSheet({
         className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
         onClick={onClose}
       />
-      <div className="relative w-full sm:max-w-md bg-white dark:bg-[#121622] rounded-t-3xl sm:rounded-2xl border-t sm:border border-zinc-200 dark:border-zinc-800 shadow-2xl p-5 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:pb-5 space-y-4 sheet-spring">
+      <div className="relative w-full sm:max-w-md bg-white/88 dark:bg-[#121622]/85 backdrop-blur-2xl rounded-t-3xl sm:rounded-2xl border-t sm:border border-white/70 dark:border-white/[0.14] shadow-[0_-12px_40px_rgba(0,0,0,0.22)] p-5 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:pb-5 space-y-4 sheet-spring">
         <div className="sm:hidden flex justify-center -mt-2 pb-1">
           <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
         </div>
