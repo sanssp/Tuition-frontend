@@ -321,7 +321,7 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                   startDateTime.setHours(hours, minutes, 0, 0);
                 }
               }
-              const durationMs = (Number(cls.duration) || 60) * 60 * 1000;
+              const durationMs = (Number(cls.duration) || 120) * 60 * 1000;
               const nowMs = Date.now();
               const rawStatus = String(cls.status || '').trim().toLowerCase();
               const derivedStatus =

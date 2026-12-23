@@ -253,7 +253,7 @@ export default function StudentDashboard() {
         const rawStatus = String(todaysClass.status || "").trim().toLowerCase();
         const isCancelled = rawStatus === "cancelled" || rawStatus === "canceled";
         const isRescheduled = rawStatus === "rescheduled";
-        const isCompleted = rawStatus === "completed" || rawStatus === "done";
+        let isCompleted = rawStatus === "completed" || rawStatus === "done";
         let countdownLabel = null;
         let isLive = false;
         if (!isCancelled && !isCompleted && todaysClass.time) {
@@ -266,8 +266,11 @@ export default function StudentDashboard() {
             if (ampm === "AM" && h === 12) h = 0;
             const start = new Date();
             start.setHours(h, min, 0, 0);
+            const durationSec = (Number(todaysClass?.duration) || 120) * 60;
             const diffSec = Math.floor((start.getTime() - nowTs) / 1000);
-            if (diffSec >= -3600 && diffSec <= 0) {
+            if (diffSec < -durationSec && !isRescheduled) {
+              isCompleted = true;
+            } else if (diffSec >= -durationSec && diffSec <= 0) {
               countdownLabel = "Live Now";
               isLive = true;
             } else if (diffSec > 0 && diffSec < 3600) {
@@ -596,10 +599,11 @@ export default function StudentDashboard() {
                 classDateTime = date;
               }
 
+              const durationMs = (Number(cls?.duration) || 120) * 60 * 1000;
               const isUpcoming =
                 classDateTime &&
                 !Number.isNaN(classDateTime.getTime()) &&
-                classDateTime > new Date();
+                nowTs <= classDateTime.getTime() + durationMs;
 
               // Explicit Completed, Cancelled, and Rescheduled statuses take priority
               const rawClsStatus = String(cls.status || "").trim().toLowerCase();

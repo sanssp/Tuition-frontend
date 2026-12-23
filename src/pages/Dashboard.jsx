@@ -229,7 +229,7 @@ export default function Dashboard() {
     if (raw === "cancelled" || raw === "canceled") return "cancelled";
     if (raw === "rescheduled") return "rescheduled";
     const start = getComparableDate(cls);
-    const durationMin = Number(cls?.duration) || 60;
+    const durationMin = Number(cls?.duration) || 120;
     if (!isNaN(start.getTime()) && nowTs > start.getTime() + durationMin * 60 * 1000) {
       return "completed";
     }
@@ -271,7 +271,7 @@ export default function Dashboard() {
     if (status === "completed" || status === "cancelled") return null;
     const start = getComparableDate(cls);
     if (isNaN(start.getTime())) return null;
-    const durationSec = (Number(cls?.duration) || 60) * 60;
+    const durationSec = (Number(cls?.duration) || 120) * 60;
     const diffSec = Math.floor((start.getTime() - nowTs) / 1000);
     if (diffSec >= -durationSec && diffSec <= 0) {
       return { label: "Live Now", isLive: true };
