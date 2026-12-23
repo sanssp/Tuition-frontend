@@ -34,7 +34,7 @@ export function SlidingTabs({ options, value, onChange, className = "" }) {
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(opt.value)}
-            className={`relative z-10 py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-extrabold transition-colors duration-200 whitespace-nowrap truncate cursor-pointer ${
+            className={`relative z-10 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-heading font-extrabold transition-colors duration-200 whitespace-nowrap truncate cursor-pointer ${
               isActive
                 ? opt.activeClass || "text-red-600 dark:text-rose-400"
                 : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
