@@ -12,6 +12,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import { FeedbackProvider } from "./context/FeedbackContext";
 import { StudentDataProvider } from "./context/StudentDataContext";
 import { GoogleTranslateEngine } from "./components/common/GoogleTranslateEngine";
+import { MicroInteractions } from "./components/common/MicroInteractions";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
 import { StudentLayout } from "./components/layout/StudentLayout";
 
@@ -70,6 +71,7 @@ function App() {
         <FeedbackProvider>
           <StudentDataProvider>
         <GoogleTranslateEngine />
+        <MicroInteractions />
         <DataProvider>
         <Router>
           <Suspense fallback={<PageLoadingFallback />}>

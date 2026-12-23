@@ -418,7 +418,7 @@ export function DashboardLayout() {
             >
               <div
                 key={location.pathname}
-                className={`max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-1 duration-200 ${isDashboard ? 'px-0 md:px-8' : 'px-4 sm:px-6 lg:px-8'}`}
+                className={`max-w-7xl mx-auto page-enter ${isDashboard ? 'px-0 md:px-8' : 'px-4 sm:px-6 lg:px-8'}`}
               >
                 <Outlet />
               </div>

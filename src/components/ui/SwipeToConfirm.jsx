@@ -120,6 +120,7 @@ export function SwipeToConfirm({
   return (
     <div
       ref={trackRef}
+      data-swipe-track="true"
       onMouseMove={(e) => handleMove(e.clientX)}
       onMouseUp={handleEnd}
       onMouseLeave={handleEnd}

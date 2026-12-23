@@ -35,9 +35,9 @@ export function MobileHeaderActions() {
         className="liquid-glass !overflow-visible relative w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 cursor-pointer"
         title="Notifications"
       >
-        <Bell className="w-4 h-4 stroke-[2.2]" />
+        <Bell className="w-4 h-4 stroke-[2.2] bell-wiggle" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-extrabold text-white bg-red-600 rounded-full border-2 border-white dark:border-[#141824] shadow-sm">
+          <span className="pop-in absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-extrabold text-white bg-red-600 rounded-full border-2 border-white dark:border-[#141824] shadow-sm">
             {unreadCount}
           </span>
         )}

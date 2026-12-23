@@ -439,7 +439,7 @@ export function StudentLayout() {
             <div className="pt-2 md:pt-6">
               <div
                 key={location.pathname}
-                className="animate-in fade-in slide-in-from-bottom-1 duration-200"
+                className="page-enter"
               >
                 <Outlet />
               </div>
