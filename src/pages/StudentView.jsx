@@ -619,29 +619,57 @@ export default function StudentView() {
         </div>
       </div>
 
-      {/* Top Student Identity Card (Matching reference design) */}
-      <Card className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-        <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center space-x-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 font-bold text-2xl border border-zinc-200 dark:border-zinc-700 shadow-inner flex-shrink-0">
-              <Avatar fallback={student.name} size="lg" className="w-full h-full text-2xl rounded-2xl" />
+      {/* Top Student Identity Hero Card (Liquid Glass Redesign) */}
+      <div className="glass-hero rounded-3xl overflow-hidden relative p-4 sm:p-6 space-y-4">
+        {/* Ambient refractive glows */}
+        <div className="pointer-events-none absolute -top-10 -left-10 w-44 h-44 rounded-full bg-red-500/18 dark:bg-red-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-12 -right-8 w-44 h-44 rounded-full bg-indigo-500/14 dark:bg-indigo-500/18 blur-3xl" />
+
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            {/* Circular Avatar with Status Dot */}
+            <div className="relative flex-shrink-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-[2.5px] bg-gradient-to-tr from-red-600 via-rose-500 to-amber-400 shadow-lg shadow-red-600/20">
+                <div className="w-full h-full rounded-full overflow-hidden bg-white dark:bg-[#121622] flex items-center justify-center">
+                  <Avatar fallback={student.name} size="lg" className="w-full h-full text-xl sm:text-2xl rounded-full" />
+                </div>
+              </div>
+              {student.status === 'Active' && (
+                <span className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-[#121622] shadow-sm" title="Active" />
+              )}
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-heading font-bold text-zinc-900 dark:text-white truncate">
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight truncate capitalize">
                   {student.name}
                 </h2>
-                <Badge variant={student.status === 'Active' ? 'success' : 'default'} className="text-[11px] font-bold">
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${
+                    student.status === 'Active'
+                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                      : 'bg-zinc-200/70 dark:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 border-zinc-300/60 dark:border-white/[0.12]'
+                  }`}
+                >
                   {student.status}
-                </Badge>
+                </span>
               </div>
-              <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-1 flex items-center gap-1.5 flex-wrap">
-                <span>{student.batchName}</span>
-                {student.class && <span>• {student.class}</span>}
-              </p>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500 font-mono mt-0.5">
-                ID: {(student.id || student._id || '').slice(-6).toUpperCase()}
-              </p>
+
+              <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-[11px] font-bold text-red-600 dark:text-rose-300">
+                  <GraduationCap className="w-3 h-3" />
+                  <span>{student.batchName || 'General'}</span>
+                </span>
+                {student.class && (
+                  <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    {student.class}
+                  </span>
+                )}
+                <span className="notranslate text-[10px] font-mono font-bold text-zinc-400 dark:text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-100/80 dark:bg-white/[0.05] border border-zinc-200/60 dark:border-white/[0.07]">
+                  ID: {(student.id || student._id || '').slice(-6).toUpperCase()}
+                </span>
+              </div>
+
               {(student.phone || student.parentPhone) && (() => {
                 const displayPhone = String(student.phone || student.parentPhone).trim();
                 const rawDigits = displayPhone.replace(/\D/g, '');
@@ -652,7 +680,7 @@ export default function StudentView() {
                     ? `+${rawDigits}`
                     : `+91${rawDigits.slice(-10)}`;
                 return (
-                  <div className="mt-2 inline-flex items-center gap-1.5 flex-wrap">
+                  <div className="mt-2.5 inline-flex items-center gap-2 flex-wrap">
                     <button
                       type="button"
                       onClick={() => {
@@ -662,7 +690,7 @@ export default function StudentView() {
                           toast.info(displayPhone);
                         });
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 hover:border-red-500/35 active:scale-95 transition-all cursor-pointer"
+                      className="liquid-glass inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold text-zinc-800 dark:text-zinc-100 cursor-pointer"
                       title="Tap to copy phone number"
                     >
                       <span>{displayPhone}</span>
@@ -672,10 +700,10 @@ export default function StudentView() {
                       href={`tel:${telNumber}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/25 text-xs font-bold text-emerald-700 dark:text-emerald-400 active:scale-95 transition-all"
+                      className="liquid-glass-emerald inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-white"
                       title={`Call ${student.name} (${telNumber})`}
                     >
-                      <Phone className="w-3 h-3" />
+                      <Phone className="w-3.5 h-3.5" />
                       <span>Call</span>
                     </a>
                   </div>
@@ -684,21 +712,63 @@ export default function StudentView() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-            <Button variant="outline" size="sm" onClick={handleOpenEditModal} className="flex-1 sm:flex-none flex items-center gap-1.5 h-9">
-              <Edit2 className="w-4 h-4 text-blue-500" />
+          <div className="flex items-center gap-2.5 sm:flex-shrink-0">
+            <button
+              type="button"
+              onClick={handleOpenEditModal}
+              className="liquid-glass flex-1 sm:flex-none h-10 px-4 rounded-full text-xs font-bold text-zinc-800 dark:text-zinc-100 inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Edit2 className="w-3.5 h-3.5 text-blue-500" />
               <span>Edit Profile</span>
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => { setPaymentAmount(student.monthlyFee || ''); setIsPayModalOpen(true); }} className="flex-1 sm:flex-none flex items-center gap-1.5 h-9 bg-red-50 hover:bg-red-100 dark:bg-red-950/30 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 border-red-200 dark:border-red-800/60">
-              <IndianRupee className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => { setPaymentAmount(student.monthlyFee || ''); setIsPayModalOpen(true); }}
+              className="liquid-glass-red flex-1 sm:flex-none h-10 px-4 rounded-full text-xs font-bold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <IndianRupee className="w-3.5 h-3.5" />
               <span>Record Fee</span>
-            </Button>
+            </button>
           </div>
         </div>
-      </Card>
+
+        {/* Mini Glanceable Stats Strip */}
+        <div className="relative z-10 grid grid-cols-3 gap-2 pt-3 border-t border-zinc-200/70 dark:border-white/[0.08]">
+          <div className="surface-elevated rounded-2xl px-3 py-2 text-center">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
+              Attendance
+            </span>
+            <span className="text-sm sm:text-base num-hero font-heading font-extrabold text-zinc-900 dark:text-white mt-0.5 block">
+              {student.attendance || 0}%
+            </span>
+          </div>
+          <div className="surface-elevated rounded-2xl px-3 py-2 text-center">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
+              Monthly Fee
+            </span>
+            <span className="text-sm sm:text-base num-hero font-heading font-extrabold text-zinc-900 dark:text-white mt-0.5 block">
+              ₹{Number(student.monthlyFee || student.fees || 0).toLocaleString('en-IN')}
+            </span>
+          </div>
+          <div className="surface-elevated rounded-2xl px-3 py-2 text-center">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
+              Fee Status
+            </span>
+            <span
+              className={`text-xs sm:text-sm font-heading font-extrabold mt-0.5 block ${
+                String(student.feeStatus || '').toLowerCase() === 'paid'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-rose-500 dark:text-rose-400'
+              }`}
+            >
+              {student.feeStatus || 'Pending'}
+            </span>
+          </div>
+        </div>
+      </div>
 
       {/* Main Navigation Segmented Tabs (Profile / Tuition / School / Fees / ID Card) */}
-      <div className="grid grid-cols-5 gap-1 sm:gap-2 bg-zinc-100 dark:bg-zinc-800/80 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-700/60 shadow-sm overflow-x-auto">
+      <div className="grid grid-cols-5 gap-1 sm:gap-1.5 surface-card p-1.5 rounded-2xl overflow-x-auto">
         <button
           onClick={() => setActiveTab('profile')}
           className={`py-2 px-1 sm:py-2.5 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 ${activeTab === 'profile'
@@ -761,8 +831,8 @@ export default function StudentView() {
       {activeTab === 'profile' && (
         <div className="space-y-4 animate-in fade-in duration-200">
 
-          {/* App Access Credentials Box - Compact */}
-          <div className="bg-zinc-50 dark:bg-[#0a0d15] border border-zinc-200/70 dark:border-zinc-800/80 rounded-[20px] p-3.5 shadow-sm relative overflow-hidden">
+          {/* App Access Credentials Box - Liquid Glass */}
+          <div className="surface-card rounded-3xl p-4 relative overflow-hidden">
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2.5">
                 <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
@@ -790,13 +860,13 @@ export default function StudentView() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">
-              <div className="flex-1 bg-white dark:bg-zinc-900 p-2.5 rounded-xl border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-between gap-2 min-w-0">
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex-shrink-0">Email</span>
-                <span className="text-xs font-mono font-bold text-zinc-900 dark:text-white truncate">{student.email || student.phone || 'N/A'}</span>
+              <div className="flex-1 surface-elevated p-2.5 rounded-2xl flex items-center justify-between gap-2 min-w-0">
+                <span className="notranslate text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex-shrink-0">Email</span>
+                <span className="notranslate text-xs font-mono font-bold text-zinc-900 dark:text-white truncate">{student.email || student.phone || 'N/A'}</span>
               </div>
-              <div className="flex-1 bg-white dark:bg-zinc-900 p-2.5 rounded-xl border border-zinc-200/50 dark:border-zinc-800 flex items-center justify-between">
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Password</span>
-                <span className="text-xs font-mono font-bold text-zinc-900 dark:text-white">{student.password || 'Not set'}</span>
+              <div className="flex-1 surface-elevated p-2.5 rounded-2xl flex items-center justify-between">
+                <span className="notranslate text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Password</span>
+                <span className="notranslate text-xs font-mono font-bold text-zinc-900 dark:text-white">{student.password || 'Not set'}</span>
               </div>
             </div>
 
