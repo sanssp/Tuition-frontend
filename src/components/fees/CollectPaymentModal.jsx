@@ -139,14 +139,14 @@ export function CollectPaymentModal({ student, onConfirm, onSubmit, onClose, isS
           <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4 overflow-y-auto flex-1">
             {/* Student Info (Horizontal on mobile, vertical on sm) */}
             <div className="flex items-center sm:flex-col sm:text-center gap-3 sm:gap-0 pt-1">
-              <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20 font-bold text-sm sm:text-lg flex items-center justify-center sm:mb-3 flex-shrink-0">
+              <div translate="no" className="notranslate w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20 font-bold text-sm sm:text-lg flex items-center justify-center sm:mb-3 flex-shrink-0">
                 {getInitials(student.name)}
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-heading font-bold text-zinc-900 dark:text-white leading-tight">
+                <h3 translate="no" className="notranslate text-base sm:text-lg font-heading font-bold text-zinc-900 dark:text-white leading-tight">
                   {student.name}
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                <p translate="no" className="notranslate text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                   {student.batchName || 'General'}
                 </p>
               </div>

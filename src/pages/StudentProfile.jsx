@@ -76,14 +76,14 @@ export default function StudentProfile() {
       {/* Hero Avatar Card */}
       <div className="surface-card rounded-3xl p-5 shadow-md relative overflow-hidden flex items-center gap-4">
         <div className="absolute -top-10 -right-10 w-36 h-36 bg-red-500/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-red-500 via-red-600 to-rose-700 text-white font-heading font-extrabold text-xl flex items-center justify-center shadow-lg shadow-red-600/25 border-2 border-white/20 flex-shrink-0">
+        <div translate="no" className="notranslate w-16 h-16 rounded-full bg-gradient-to-br from-red-500 via-red-600 to-rose-700 text-white font-heading font-extrabold text-xl flex items-center justify-center shadow-lg shadow-red-600/25 border-2 border-white/20 flex-shrink-0">
           {initials}
         </div>
         <div className="min-w-0 relative z-10">
-          <h1 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight truncate">
+          <h1 translate="no" className="notranslate text-xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight truncate">
             {profile.name || "Student"}
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+          <p translate="no" className="notranslate text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
             {profile.email || profile.phone || "Student Account"}
           </p>
         </div>

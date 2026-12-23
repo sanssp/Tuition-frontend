@@ -271,7 +271,7 @@ export default function StudentDashboard() {
             if (diffSec < -durationSec && !isRescheduled) {
               isCompleted = true;
             } else if (diffSec >= -durationSec && diffSec <= 0) {
-              countdownLabel = "Live Now";
+              countdownLabel = "Live";
               isLive = true;
             } else if (diffSec > 0 && diffSec < 3600) {
               const mins = Math.floor(diffSec / 60);
@@ -716,7 +716,7 @@ export default function StudentDashboard() {
                       <div className="flex items-center gap-2 mt-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                         <span className="inline-flex items-center gap-1">
                           <Clock size={11} className="text-amber-500 flex-shrink-0" />
-                          <span className="font-bold text-zinc-700 dark:text-zinc-300">{classTime || "TBA"}</span>
+                          <span translate="no" className="notranslate font-bold text-zinc-700 dark:text-zinc-300">{classTime || "TBA"}</span>
                         </span>
                         {weekdayShort && (
                           <>

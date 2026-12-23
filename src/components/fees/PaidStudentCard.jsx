@@ -28,7 +28,7 @@ export function PaidStudentCard({ student, onEdit, onUndo }) {
         className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 cursor-pointer group"
       >
         <div className="relative flex-shrink-0">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold text-xs sm:text-sm flex items-center justify-center group-hover:scale-105 transition-transform">
+          <div translate="no" className="notranslate w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold text-xs sm:text-sm flex items-center justify-center group-hover:scale-105 transition-transform">
             {getInitials(student.name)}
           </div>
           <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white dark:border-zinc-900">
@@ -37,10 +37,10 @@ export function PaidStudentCard({ student, onEdit, onUndo }) {
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-sm sm:text-base font-heading font-bold text-zinc-900 dark:text-white truncate group-hover:text-emerald-500 transition-colors">
+          <p translate="no" className="notranslate text-sm sm:text-base font-heading font-bold text-zinc-900 dark:text-white truncate group-hover:text-emerald-500 transition-colors">
             {student.name}
           </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+          <p translate="no" className="notranslate text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
             {student.batchName || 'General'}
           </p>
         </div>

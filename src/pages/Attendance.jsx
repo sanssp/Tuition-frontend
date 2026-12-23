@@ -461,14 +461,14 @@ export default function Attendance() {
                     <span className="text-xs font-extrabold text-zinc-400 dark:text-zinc-500 w-4 flex-shrink-0">
                       {index + 1}.
                     </span>
-                    <div className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-bold text-xs flex items-center justify-center flex-shrink-0 border border-zinc-200 dark:border-zinc-700">
+                    <div translate="no" className="notranslate w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-bold text-xs flex items-center justify-center flex-shrink-0 border border-zinc-200 dark:border-zinc-700">
                       {getInitials(student.name)}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-heading font-bold text-zinc-900 dark:text-white truncate leading-snug">
+                      <p translate="no" className="notranslate text-sm font-heading font-bold text-zinc-900 dark:text-white truncate leading-snug">
                         {student.name}
                       </p>
-                      <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 truncate">
+                      <p translate="no" className="notranslate text-[10px] font-mono text-zinc-400 dark:text-zinc-500 truncate">
                         {studentCode}
                       </p>
                     </div>

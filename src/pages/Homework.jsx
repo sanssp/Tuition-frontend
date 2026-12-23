@@ -59,6 +59,7 @@ export default function Homework() {
   const [imagePreview, setImagePreview] = useState(null);
   const [viewingImage, setViewingImage] = useState(null);
   const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -95,6 +96,9 @@ export default function Homework() {
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+    if (cameraInputRef.current) {
+      cameraInputRef.current.value = '';
+    }
   };
 
   const handleCloseModal = () => {
@@ -105,6 +109,9 @@ export default function Homework() {
     }
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+    if (cameraInputRef.current) {
+      cameraInputRef.current.value = '';
     }
     setFormData({
       title: '',
@@ -764,6 +771,14 @@ export default function Homework() {
                   onChange={handleImageChange}
                   className="hidden"
                 />
+                <input
+                  ref={cameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
 
                 {imagePreview ? (
                   <div className="relative rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800/80 p-2.5">
@@ -785,11 +800,21 @@ export default function Homework() {
                         </button>
                         <button
                           type="button"
+                          onClick={() => cameraInputRef.current?.click()}
+                          className="bg-red-600/90 hover:bg-red-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 backdrop-blur-md transition-all shadow-sm"
+                          title="Take new photo"
+                        >
+                          <Camera className="w-3.5 h-3.5" />
+                          <span>Retake</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => fileInputRef.current?.click()}
                           className="bg-white/90 hover:bg-white text-zinc-900 dark:bg-zinc-800/90 dark:text-white dark:hover:bg-zinc-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 backdrop-blur-md transition-all shadow-sm"
+                          title="Browse gallery"
                         >
-                          <Camera className="w-3.5 h-3.5 text-red-500" />
-                          <span>Change</span>
+                          <ImageIcon className="w-3.5 h-3.5 text-red-500" />
+                          <span>Browse</span>
                         </button>
                       </div>
                     </div>
@@ -803,21 +828,35 @@ export default function Homework() {
                     </div>
                   </div>
                 ) : (
-                  <div 
-                    onClick={() => fileInputRef.current?.click()}
-                    className="border-2 border-dashed border-zinc-200 dark:border-zinc-700 hover:border-red-500 dark:hover:border-red-500 rounded-2xl p-4 text-center cursor-pointer bg-zinc-50/60 dark:bg-zinc-800/40 hover:bg-red-50/20 dark:hover:bg-red-950/10 transition-all flex flex-col items-center justify-center gap-2 group active:scale-[0.99]"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-500 border border-red-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <Camera className="w-5 h-5" />
+                  <div className="border-2 border-dashed border-zinc-200 dark:border-zinc-700 rounded-2xl p-3.5 bg-zinc-50/60 dark:bg-zinc-800/40 transition-all">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => cameraInputRef.current?.click()}
+                        className="liquid-glass-red rounded-2xl py-3 px-3 text-white flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition-all cursor-pointer"
+                      >
+                        <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+                          <Camera className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-bold leading-tight">Take Photo</span>
+                        <span className="text-[10px] text-white/80 leading-tight">Open Camera</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="liquid-glass rounded-2xl py-3 px-3 text-zinc-800 dark:text-zinc-100 flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition-all cursor-pointer"
+                      >
+                        <div className="w-9 h-9 rounded-full bg-zinc-900/5 dark:bg-white/10 flex items-center justify-center">
+                          <ImageIcon className="w-4 h-4 text-red-500" />
+                        </div>
+                        <span className="text-xs font-bold leading-tight">Browse Image</span>
+                        <span className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-tight">From Gallery</span>
+                      </button>
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
-                        Click to upload photo or take picture
-                      </p>
-                      <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
-                        PNG, JPG, JPEG, WEBP up to 10MB
-                      </p>
-                    </div>
+                    <p className="text-[10px] text-center text-zinc-400 dark:text-zinc-500 mt-2.5">
+                      PNG, JPG, JPEG, WEBP up to 10MB
+                    </p>
                   </div>
                 )}
               </div>

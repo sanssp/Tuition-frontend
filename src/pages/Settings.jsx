@@ -187,7 +187,7 @@ export default function Settings() {
           {/* Glowing Circular Avatar with Verified Badge */}
           <div className="relative flex-shrink-0">
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-[2.5px] bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 shadow-[0_8px_24px_rgba(239,68,68,0.18)] flex items-center justify-center">
-              <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center font-heading font-extrabold text-white text-xl tracking-tight shadow-inner">
+              <div translate="no" className="notranslate w-full h-full rounded-full bg-zinc-900 flex items-center justify-center font-heading font-extrabold text-white text-xl tracking-tight shadow-inner">
                 {getInitials(currentUser.name)}
               </div>
             </div>
@@ -212,11 +212,19 @@ export default function Settings() {
                 <span>Edit</span>
               </button>
             </div>
-            <div className="mt-1.5">
+            <div className="mt-1.5 flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-500/20 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 Active Teacher
               </span>
+              <button
+                type="button"
+                onClick={() => navigate('/profile')}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500/10 hover:bg-red-500/15 text-red-600 dark:text-rose-300 text-[10px] font-bold border border-red-500/20 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              >
+                <span>View Full Profile</span>
+                <ChevronRight className="w-3 h-3" />
+              </button>
             </div>
 
             <div className="flex flex-col gap-1.5 mt-2.5 min-w-0">

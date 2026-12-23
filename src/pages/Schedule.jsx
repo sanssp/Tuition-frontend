@@ -334,7 +334,7 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                       : !Number.isNaN(startDateTime.getTime()) && nowMs > startDateTime.getTime() + durationMs
                         ? 'Completed'
                         : !Number.isNaN(startDateTime.getTime()) && nowMs >= startDateTime.getTime()
-                          ? 'Live Now'
+                          ? 'Live'
                           : 'Upcoming';
 
               return (
@@ -368,13 +368,13 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                               Tomorrow
                             </span>
                           )}
-                          {derivedStatus === 'Live Now' && (
+                          {derivedStatus === 'Live' && (
                             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-[10px] font-extrabold uppercase tracking-wider">
                               <span className="relative flex h-1.5 w-1.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
                               </span>
-                              Live Now
+                              Live
                             </span>
                           )}
                           {derivedStatus === 'Completed' && (

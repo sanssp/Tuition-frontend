@@ -143,11 +143,12 @@ export function StudentLayout() {
                 className="flex items-center justify-between w-full p-2.5 bg-zinc-100/80 dark:bg-zinc-800/60 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700/80 rounded-2xl transition-all active:scale-[0.98]"
               >
                 <div className="flex items-center space-x-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white font-extrabold text-xs shadow-sm flex-shrink-0">
+                  <div translate="no" className="notranslate w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white font-extrabold text-xs shadow-sm flex-shrink-0">
                     {(selectedTuition.name || 'T').charAt(0).toUpperCase()}
                   </div>
                   <span
-                    className="font-bold text-sm text-zinc-900 dark:text-white tracking-tight truncate"
+                    translate="no"
+                    className="notranslate font-bold text-sm text-zinc-900 dark:text-white tracking-tight truncate"
                     title={selectedTuition.name}
                   >
                     {selectedTuition.name}
@@ -344,12 +345,12 @@ export function StudentLayout() {
                 onClick={() => setMobileTuitionDropdownOpen(!mobileTuitionDropdownOpen)}
                 className="flex items-center space-x-2.5 min-w-0 cursor-pointer text-left focus:outline-none"
               >
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white font-extrabold text-xs shadow-sm flex-shrink-0">
+                <div translate="no" className="notranslate w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white font-extrabold text-xs shadow-sm flex-shrink-0">
                   {(selectedTuition.name || 'T').charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">
                   <h1 className="text-xs font-extrabold text-zinc-900 dark:text-white truncate leading-tight flex items-center gap-1">
-                    {selectedTuition.name}
+                    <span translate="no" className="notranslate truncate">{selectedTuition.name}</span>
                     <ChevronDown className={`w-3.5 h-3.5 text-red-500 flex-shrink-0 transition-transform ${mobileTuitionDropdownOpen ? 'rotate-180' : ''}`} />
                   </h1>
                   <span className="text-[9px] font-bold text-red-500 uppercase tracking-wider block leading-tight">
@@ -415,10 +416,10 @@ export function StudentLayout() {
                         }`}
                       >
                         <div className="flex items-center space-x-2.5 min-w-0">
-                          <div className={`w-6 h-6 rounded-lg flex items-center justify-center font-extrabold text-[10px] ${isSelected ? 'bg-white/20 text-white' : 'bg-red-500/10 text-red-500'}`}>
+                          <div translate="no" className={`notranslate w-6 h-6 rounded-lg flex items-center justify-center font-extrabold text-[10px] ${isSelected ? 'bg-white/20 text-white' : 'bg-red-500/10 text-red-500'}`}>
                             {(t.name || 'T').charAt(0).toUpperCase()}
                           </div>
-                          <span className="truncate">{t.name}</span>
+                          <span translate="no" className="notranslate truncate">{t.name}</span>
                         </div>
                         {isSelected && (
                           <span className="text-[10px] font-extrabold uppercase bg-white/20 px-2 py-0.5 rounded-full">

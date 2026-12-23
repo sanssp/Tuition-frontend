@@ -31,15 +31,15 @@ export function FeeStudentCard({ student, onCollect, isSubmitting }) {
         onClick={() => navigate(`/students/${studentId}`)}
         className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 cursor-pointer group"
       >
-        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20 font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+        <div translate="no" className="notranslate w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20 font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
           {getInitials(student.name)}
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-sm sm:text-base font-heading font-bold text-zinc-900 dark:text-white truncate group-hover:text-red-500 transition-colors">
+          <p translate="no" className="notranslate text-sm sm:text-base font-heading font-bold text-zinc-900 dark:text-white truncate group-hover:text-red-500 transition-colors">
             {student.name}
           </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+          <p translate="no" className="notranslate text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
             {student.batchName || 'General'}
           </p>
           {isPartial && (

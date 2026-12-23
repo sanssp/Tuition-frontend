@@ -445,12 +445,12 @@ export function DashboardLayout() {
                 <div className="px-5 pb-4 border-b border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between flex-shrink-0">
                   <div className="flex items-center space-x-3 min-w-0">
                     <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white shadow-md shadow-red-950/30 flex-shrink-0">
-                      <span className="font-extrabold text-base uppercase">
+                      <span translate="no" className="notranslate font-extrabold text-base uppercase">
                         {(currentUser.tuitionName || "Setupclass").charAt(0)}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <h2 className="text-base font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight truncate leading-tight">
+                      <h2 translate="no" className="notranslate text-base font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight truncate leading-tight">
                         {currentUser.tuitionName || "Setupclass"}
                       </h2>
                       <span className="inline-flex items-center text-[10px] font-bold text-red-500 uppercase tracking-wider mt-0.5">

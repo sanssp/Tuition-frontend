@@ -14,7 +14,7 @@ export function Avatar({ src, alt, fallback, className, size = 'default' }) {
       {src ? (
         <img src={src} alt={alt || ''} className="h-full w-full object-cover" />
       ) : (
-        <span className="uppercase">{fallback?.substring(0, 2) || 'TU'}</span>
+        <span translate="no" className="notranslate uppercase">{fallback?.substring(0, 2) || 'TU'}</span>
       )}
     </div>
   );

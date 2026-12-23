@@ -629,21 +629,21 @@ export default function Students() {
                   <TableRow key={student.id}>
                     <TableCell>
                       <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center font-bold text-xs">
+                        <div translate="no" className="notranslate w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center font-bold text-xs">
                           {getInitials(student.name)}
                         </div>
                         <div>
-                          <p className="font-semibold text-zinc-900 dark:text-white capitalize">
+                          <p translate="no" className="notranslate font-semibold text-zinc-900 dark:text-white capitalize">
                             {student.name}
                           </p>
-                          <p className="text-xs text-zinc-500">
+                          <p translate="no" className="notranslate text-xs text-zinc-500">
                             {student.email || "No email"}
                           </p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline">
+                      <Badge variant="outline" translate="no" className="notranslate">
                         {student.batchName || "General"}
                       </Badge>
                     </TableCell>

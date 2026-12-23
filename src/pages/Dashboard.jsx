@@ -274,7 +274,7 @@ export default function Dashboard() {
     const durationSec = (Number(cls?.duration) || 120) * 60;
     const diffSec = Math.floor((start.getTime() - nowTs) / 1000);
     if (diffSec >= -durationSec && diffSec <= 0) {
-      return { label: "Live Now", isLive: true };
+      return { label: "Live", isLive: true };
     }
     if (diffSec > 0 && diffSec < 3600) {
       const mins = Math.floor(diffSec / 60);
@@ -361,12 +361,12 @@ export default function Dashboard() {
             className="flex items-center space-x-3 min-w-0 cursor-pointer active:opacity-80 transition-opacity"
           >
             {/* Avatar Circle with red gradient & initial */}
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-500 via-red-600 to-rose-700 text-white font-heading font-extrabold text-lg flex items-center justify-center shadow-lg shadow-red-600/25 border-2 border-white/20 dark:border-red-400/30 flex-shrink-0">
+            <div translate="no" className="notranslate w-11 h-11 rounded-full bg-gradient-to-br from-red-500 via-red-600 to-rose-700 text-white font-heading font-extrabold text-lg flex items-center justify-center shadow-lg shadow-red-600/25 border-2 border-white/20 dark:border-red-400/30 flex-shrink-0">
               {avatarInitial}
             </div>
             <div className="min-w-0 truncate">
               <h2 className="text-[17px] font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight flex items-center gap-1 leading-tight truncate">
-                <span>{firstName}</span>
+                <span translate="no" className="notranslate">{firstName}</span>
                 <span className="text-base">👋</span>
               </h2>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight truncate mt-0.5">

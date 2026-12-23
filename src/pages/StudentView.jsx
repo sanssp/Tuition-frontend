@@ -54,6 +54,7 @@ export default function StudentView() {
   const { toast, confirm } = useFeedback();
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
   const [credSheetOpen, setCredSheetOpen] = useState(false);
+  const [editStep, setEditStep] = useState(1);
   const [searchParams] = useSearchParams();
   const {
     students,
@@ -641,7 +642,7 @@ export default function StudentView() {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight truncate capitalize">
+                <h2 translate="no" className="notranslate text-xl sm:text-2xl font-heading font-extrabold text-zinc-900 dark:text-white tracking-tight truncate capitalize">
                   {student.name}
                 </h2>
                 <span
@@ -658,10 +659,10 @@ export default function StudentView() {
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-[11px] font-bold text-red-600 dark:text-rose-300">
                   <GraduationCap className="w-3 h-3" />
-                  <span>{student.batchName || 'General'}</span>
+                  <span translate="no" className="notranslate">{student.batchName || 'General'}</span>
                 </span>
                 {student.class && (
-                  <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                  <span translate="no" className="notranslate text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                     {student.class}
                   </span>
                 )}
@@ -1629,139 +1630,267 @@ export default function StudentView() {
       </div>
 
       {/* ========================================================================= */}
-      {/* EDIT PROFILE MODAL */}
+      {/* EDIT PROFILE MODAL (3-Step Liquid Glass Stepper) */}
       {/* ========================================================================= */}
       {isEditModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
           <div
-            className="bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md p-6 relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 duration-200 max-h-[90vh] overflow-y-auto"
-            style={{
-              paddingBottom: 'calc(2.5rem + env(safe-area-inset-bottom, 0px))'
-            }}
+            className="bg-white/92 dark:bg-[#121622]/90 backdrop-blur-2xl border-t sm:border border-white/70 dark:border-white/[0.14] rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md p-6 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:pb-6 relative sheet-spring max-h-[92vh] overflow-y-auto"
           >
-            <button onClick={() => setIsEditModalOpen(false)} className="absolute top-6 right-6 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors">
-              <X className="h-5 w-5" />
+            <div className="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4 sm:hidden" />
+            <button
+              type="button"
+              onClick={() => {
+                setIsEditModalOpen(false);
+                setEditStep(1);
+              }}
+              className="w-8 h-8 rounded-full liquid-glass absolute top-5 right-5 flex items-center justify-center text-zinc-600 dark:text-zinc-300 cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" />
             </button>
-            <h2 className="text-xl font-bold text-zinc-900 dark:text-white mb-6">Edit Student Profile</h2>
+            <h2 className="text-xl font-heading font-extrabold text-zinc-900 dark:text-white pr-10">
+              Edit Student Profile
+            </h2>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 mb-4">
+              Step {editStep} of 3 — {editStep === 1 ? 'Student & Login' : editStep === 2 ? 'Parent Contact' : 'Batch & Fees'}
+            </p>
 
-            <form onSubmit={handleSaveEdit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">Full Name</label>
-                <input
-                  required
-                  type="text"
-                  value={editFormData.name}
-                  onChange={(e) => setEditFormData(prev => ({ ...prev, name: e.target.value }))}
-                  className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
+            {/* Stepper Progress Header */}
+            <div className="mb-5">
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { num: 1, label: 'Student' },
+                  { num: 2, label: 'Parent' },
+                  { num: 3, label: 'Fees' },
+                ].map((s) => {
+                  const isActive = editStep === s.num;
+                  const isDone = editStep > s.num;
+                  return (
+                    <button
+                      key={s.num}
+                      type="button"
+                      onClick={() => {
+                        if (s.num > 1 && (!editFormData.name?.trim() || !editFormData.phone?.trim())) {
+                          toast.warning('Fill name & phone first');
+                          return;
+                        }
+                        setEditStep(s.num);
+                      }}
+                      className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-full border text-xs font-bold transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-red-500/12 border-red-500/40 text-red-600 dark:text-rose-300'
+                          : isDone
+                            ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-zinc-100/80 dark:bg-white/[0.04] border-zinc-200/70 dark:border-white/[0.08] text-zinc-500 dark:text-zinc-400'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+                          isActive
+                            ? 'bg-red-600 text-white'
+                            : isDone
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+                        }`}
+                      >
+                        {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : s.num}
+                      </span>
+                      <span>{s.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-2.5 h-1 w-full bg-zinc-200/80 dark:bg-zinc-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-red-600 to-rose-500 rounded-full transition-all duration-300 ease-out"
+                  style={{ width: `${(editStep / 3) * 100}%` }}
                 />
               </div>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">Phone (Student Login ID)</label>
-                <input
-                  required
-                  type="text"
-                  value={editFormData.phone}
-                  onChange={(e) => setEditFormData(prev => ({ ...prev, phone: e.target.value }))}
-                  className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              {editStep === 1 && (
+                <div className="space-y-3.5 animate-in fade-in slide-in-from-right-2 duration-200">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Full Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={editFormData.name}
+                      onChange={(e) => setEditFormData(prev => ({ ...prev, name: e.target.value }))}
+                      className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">App Login Password</label>
-                <input
-                  type="text"
-                  value={editFormData.password}
-                  onChange={(e) => setEditFormData(prev => ({ ...prev, password: e.target.value }))}
-                  className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Phone (Student Login ID) <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={editFormData.phone}
+                      onChange={(e) => setEditFormData(prev => ({ ...prev, phone: e.target.value }))}
+                      className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">Monthly Fee (₹)</label>
-                <input
-                  type="number"
-                  value={editFormData.fees}
-                  onChange={(e) => setEditFormData(prev => ({ ...prev, fees: e.target.value }))}
-                  className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">Batch</label>
-                <select
-                  value={editFormData.batchId}
-                  onChange={(e) => setEditFormData(prev => ({ ...prev, batchId: e.target.value }))}
-                  className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                >
-                  {batches.map(b => (
-                    <option key={b.id || b._id} value={b.id || b._id}>{b.name} ({b.class || 'Class'})</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">Status</label>
-                  <select
-                    value={editFormData.status}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, status: e.target.value }))}
-                    className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                  >
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      App Login Password
+                    </label>
+                    <input
+                      type="text"
+                      value={editFormData.password}
+                      onChange={(e) => setEditFormData(prev => ({ ...prev, password: e.target.value }))}
+                      className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">Fee Status</label>
-                  <select
-                    value={editFormData.feeStatus}
-                    onChange={(e) => setEditFormData(prev => ({ ...prev, feeStatus: e.target.value }))}
-                    className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                  >
-                    <option value="Paid">Paid</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Overdue">Overdue</option>
-                  </select>
+              )}
+
+              {editStep === 2 && (
+                <div className="space-y-3.5 animate-in fade-in slide-in-from-right-2 duration-200">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Parent Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editFormData.parentName}
+                      onChange={(e) => setEditFormData(prev => ({ ...prev, parentName: e.target.value }))}
+                      placeholder="e.g. Rajesh Kumar"
+                      className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Parent Phone
+                    </label>
+                    <input
+                      type="tel"
+                      value={editFormData.parentPhone}
+                      onChange={(e) => setEditFormData(prev => ({ ...prev, parentPhone: e.target.value }))}
+                      placeholder="e.g. 9876543210"
+                      className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">Parent Name</label>
-                <input
-                  type="text"
-                  value={editFormData.parentName}
-                  onChange={(e) => setEditFormData(prev => ({ ...prev, parentName: e.target.value }))}
-                  className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
+              {editStep === 3 && (
+                <div className="space-y-3.5 animate-in fade-in slide-in-from-right-2 duration-200">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Batch
+                    </label>
+                    <select
+                      value={editFormData.batchId}
+                      onChange={(e) => setEditFormData(prev => ({ ...prev, batchId: e.target.value }))}
+                      className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    >
+                      {batches.map(b => (
+                        <option key={b.id || b._id} value={b.id || b._id}>{b.name} ({b.class || 'Class'})</option>
+                      ))}
+                    </select>
+                  </div>
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">Parent Phone</label>
-                <input
-                  type="text"
-                  value={editFormData.parentPhone}
-                  onChange={(e) => setEditFormData(prev => ({ ...prev, parentPhone: e.target.value }))}
-                  className="w-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-red-500"
-                />
-              </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      Monthly Fee (₹)
+                    </label>
+                    <input
+                      type="number"
+                      value={editFormData.fees}
+                      onChange={(e) => setEditFormData(prev => ({ ...prev, fees: e.target.value }))}
+                      className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-4 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                        Status
+                      </label>
+                      <select
+                        value={editFormData.status}
+                        onChange={(e) => setEditFormData(prev => ({ ...prev, status: e.target.value }))}
+                        className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-3.5 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                      >
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                        Fee Status
+                      </label>
+                      <select
+                        value={editFormData.feeStatus}
+                        onChange={(e) => setEditFormData(prev => ({ ...prev, feeStatus: e.target.value }))}
+                        className="w-full bg-zinc-100/90 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] rounded-2xl px-3.5 py-3 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                      >
+                        <option value="Paid">Paid</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Overdue">Overdue</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="pt-4 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="h-[52px] px-5 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.09] text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/[0.1] active:scale-95 transition-all cursor-pointer shrink-0"
-                >
-                  Cancel
-                </button>
-                <SwipeToConfirm
-                  variant="red"
-                  label="Slide to Save Changes"
-                  loadingLabel="Saving..."
-                  confirmedLabel="Saved!"
-                  disabled={isSavingEdit}
-                  isLoading={isSavingEdit}
-                />
+                {editStep === 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditModalOpen(false);
+                      setEditStep(1);
+                    }}
+                    className="liquid-glass h-[52px] px-5 rounded-full text-sm font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0"
+                  >
+                    Cancel
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setEditStep((s) => Math.max(1, s - 1))}
+                    className="liquid-glass h-[52px] px-5 rounded-full text-sm font-bold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back</span>
+                  </button>
+                )}
+
+                {editStep < 3 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editStep === 1 && (!editFormData.name?.trim() || !editFormData.phone?.trim())) {
+                        toast.warning('Please enter name & phone number');
+                        return;
+                      }
+                      setEditStep((s) => Math.min(3, s + 1));
+                    }}
+                    className="liquid-glass-red h-[52px] flex-1 px-5 rounded-full text-sm font-heading font-extrabold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Next Step</span>
+                    <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+                ) : (
+                  <SwipeToConfirm
+                    variant="red"
+                    label="Slide to Save Changes"
+                    loadingLabel="Saving..."
+                    confirmedLabel="Saved!"
+                    disabled={isSavingEdit}
+                    isLoading={isSavingEdit}
+                  />
+                )}
               </div>
             </form>
           </div>
