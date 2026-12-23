@@ -754,15 +754,29 @@ export default function StudentView() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
               Fee Status
             </span>
-            <span
-              className={`text-xs sm:text-sm font-heading font-extrabold mt-0.5 block ${
-                String(student.feeStatus || '').toLowerCase() === 'paid'
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-rose-500 dark:text-rose-400'
-              }`}
-            >
-              {student.feeStatus || 'Pending'}
-            </span>
+            {(() => {
+              const rawFeeStatus =
+                typeof student.feeStatus === 'string'
+                  ? student.feeStatus
+                  : typeof student.feeStatus === 'object' && student.feeStatus !== null
+                    ? student.feeStatus.status || (Number(student.feeStatus.pendingAmount || student.feeStatus.balance || 0) > 0 ? 'Pending' : 'Paid')
+                    : '';
+              const statusLabel = billingCycle?.isCurrentPaid
+                ? 'Paid'
+                : rawFeeStatus || 'Pending';
+              const isPaid = String(statusLabel).toLowerCase() === 'paid';
+              return (
+                <span
+                  className={`text-xs sm:text-sm font-heading font-extrabold mt-0.5 block ${
+                    isPaid
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-500 dark:text-rose-400'
+                  }`}
+                >
+                  {statusLabel}
+                </span>
+              );
+            })()}
           </div>
         </div>
       </div>
