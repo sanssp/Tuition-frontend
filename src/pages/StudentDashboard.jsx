@@ -317,7 +317,7 @@ export default function StudentDashboard() {
                         ? "COMPLETED"
                         : "TODAY'S CLASS"}
                 </span>
-                <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1">
+                <span className="notranslate text-xs font-semibold text-zinc-300 flex items-center gap-1">
                   <Clock size={12} className="text-amber-400" />{" "}
                   {todaysClass.time}
                 </span>

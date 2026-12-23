@@ -434,7 +434,7 @@ function ClassListView({ scheduleClasses, batches, deleteClass, onEditClass }) {
                       
                       <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1.5 rounded-xl border border-zinc-200/60 dark:border-zinc-700/50">
                         <Clock className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
-                        <span className="truncate">{cls.time}</span>
+                        <span className="notranslate truncate">{cls.time}</span>
                       </div>
                     </div>
                   </div>

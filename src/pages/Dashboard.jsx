@@ -663,7 +663,7 @@ export default function Dashboard() {
 
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         {/* Time Pill */}
-                        <div className="min-w-[58px] px-2 py-1.5 rounded-xl bg-white dark:bg-[#0f131d] border border-zinc-200/80 dark:border-zinc-800 text-center flex-shrink-0 shadow-sm">
+                        <div className="notranslate min-w-[58px] px-2 py-1.5 rounded-xl bg-white dark:bg-[#0f131d] border border-zinc-200/80 dark:border-zinc-800 text-center flex-shrink-0 shadow-sm">
                           <span
                             className={`block text-[13px] font-heading font-extrabold leading-none ${timeClass}`}
                           >
