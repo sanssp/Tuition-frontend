@@ -129,10 +129,28 @@ export default function Students() {
   };
 
   const filteredStudents = students.filter((s) => {
-    const matchesSearch =
-      s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (s.phone && s.phone.includes(searchTerm));
+    const query = searchTerm.trim().toLowerCase();
     const sBatchId = s.batchId?._id || s.batchId;
+    const matchedBatchObj = batches.find(
+      (b) => (b._id || b.id) === sBatchId
+    );
+    const batchLabel = s.batchName || matchedBatchObj?.name || "";
+    const classLabel = s.class || matchedBatchObj?.class || "";
+    const haystack = [
+      s.name,
+      s.parentName,
+      s.phone,
+      s.parentPhone,
+      s.email,
+      batchLabel,
+      classLabel,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const matchesSearch =
+      tokens.length === 0 || tokens.every((tok) => haystack.includes(tok));
     const matchesBatch =
       selectedBatchFilter === "all" || sBatchId === selectedBatchFilter;
     return matchesSearch && matchesBatch;
@@ -329,7 +347,7 @@ export default function Students() {
           <Search className="w-4 h-4 text-zinc-400 flex-shrink-0 mr-2.5" />
           <input
             type="text"
-            placeholder="Search students by name or phone..."
+            placeholder="Search by name, surname, batch, or phone..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-transparent text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none"
@@ -440,100 +458,95 @@ export default function Students() {
           </div>
         </div>
 
-        {/* 5. Student Cards List */}
-        <div className="space-y-3.5 pt-1">
-          {filteredStudents.map((student) => {
-            const cycleInfo = getStudentBillingCycle(student, feePayments);
-            const isCopied = copiedStudentId === student.id;
+        {/* 5. Clean Divided Student List (Reference Style) */}
+        {filteredStudents.length > 0 ? (
+          <div className="surface-card rounded-3xl overflow-hidden divide-y divide-zinc-200/70 dark:divide-white/[0.07]">
+            {filteredStudents.map((student) => {
+              const avatarSrc =
+                student.avatar || student.photo || student.profileImage || student.image || "";
+              const joinedRaw =
+                student.admissionDate || student.joiningDate || student.createdAt;
+              const joinedLabel = (() => {
+                if (!joinedRaw) return "";
+                const d = new Date(joinedRaw);
+                if (Number.isNaN(d.getTime())) return "";
+                return d.toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                });
+              })();
 
-            return (
-              <div
-                key={student.id}
-                onClick={() => navigate(`/students/${student.id}`)}
-                className="bg-white dark:bg-[#111522] rounded-[24px] border border-zinc-200/80 dark:border-zinc-800/80 p-3 shadow-sm hover:shadow-md hover:border-red-500/25 transition-all group overflow-hidden cursor-pointer press-scale"
-              >
-                <div className="flex items-center justify-between gap-2.5">
-                  {/* Left: Avatar & Info */}
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    {/* Glowing Ring Avatar */}
-                    <div className="relative flex-shrink-0">
-                      <div className="w-11 h-11 rounded-2xl p-[2px] bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 flex items-center justify-center shadow-sm">
-                        <div className="w-full h-full rounded-[14px] bg-zinc-900 flex items-center justify-center font-heading font-black text-white text-xs tracking-wider">
-                          {getInitials(student.name)}
-                        </div>
+              return (
+                <div
+                  key={student.id}
+                  onClick={() => navigate(`/students/${student.id}?tab=profile`)}
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-zinc-50/90 dark:hover:bg-white/[0.03] active:bg-zinc-100/90 dark:active:bg-white/[0.05] transition-colors cursor-pointer"
+                >
+                  {/* Left: Circular Photo or Normal Profile Icon */}
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    {avatarSrc ? (
+                      <img
+                        src={avatarSrc}
+                        alt={student.name}
+                        className="w-12 h-12 rounded-full object-cover border border-zinc-200/80 dark:border-white/[0.12] flex-shrink-0"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-white/[0.07] border border-zinc-200/80 dark:border-white/[0.1] flex items-center justify-center text-zinc-500 dark:text-zinc-300 flex-shrink-0">
+                        <User className="w-5 h-5 stroke-[2]" />
                       </div>
-                      {student.status === "Active" && (
-                        <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#111522]" />
-                      )}
-                    </div>
+                    )}
 
+                    {/* Center: Name / Batch / Joined Date */}
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[15px] font-heading font-extrabold text-zinc-900 dark:text-white capitalize truncate tracking-tight">
+                      <h3 className="text-[15px] font-heading font-bold text-zinc-900 dark:text-white capitalize truncate leading-snug">
                         {student.name}
                       </h3>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold truncate max-w-[110px] ${getBatchAccent(student.batchName).bg} ${getBatchAccent(student.batchName).border} ${getBatchAccent(student.batchName).text}`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${getBatchAccent(student.batchName).dot}`} />
-                          <span className="truncate">{student.batchName || "General"}</span>
-                        </span>
-                        <span className="text-[11px] num-hero font-bold text-emerald-600 dark:text-emerald-400">
-                          ₹{student.monthlyFee || student.fees || 0}/mo
-                        </span>
-                      </div>
+                      <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate mt-0.5 leading-tight">
+                        {student.batchName || "General"}
+                        {student.class ? ` • ${student.class}` : ""}
+                      </p>
+                      {joinedLabel && (
+                        <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5 leading-tight">
+                          {joinedLabel}
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  {/* Right: Spaced Actions (Edit | Open Profile) */}
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  {/* Right: Edit Button & Open Chevron */}
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleOpenModal(student);
                       }}
-                      className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 border border-zinc-200/70 dark:border-white/[0.08] flex items-center justify-center transition-all active:scale-90"
-                      title="Edit Student"
+                      className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 border border-zinc-200/70 dark:border-white/[0.08] flex items-center justify-center transition-all active:scale-90 cursor-pointer"
+                      title={`Edit ${student.name}`}
                       aria-label={`Edit ${student.name}`}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
-                    <div className="h-5 w-px bg-zinc-200 dark:bg-white/[0.08]" />
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/students/${student.id}?tab=profile`);
-                      }}
-                      className="w-9 h-9 rounded-full bg-red-500/10 text-red-600 dark:text-rose-400 border border-red-500/25 flex items-center justify-center transition-all active:scale-90 group-hover:bg-red-600 group-hover:text-white group-hover:border-red-600"
-                      title={`View ${student.name}'s profile`}
-                      aria-label={`View ${student.name}'s profile`}
-                    >
-                      <User className="w-4 h-4 stroke-[2.2]" />
-                    </button>
+                    <ChevronRight className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />
                   </div>
                 </div>
-
-                {/* App Credentials Pass - Ultra Compact */}
-              </div>
-            );
-          })}
-
-          {filteredStudents.length === 0 && (
-            <div className="text-center py-12 bg-white dark:bg-[#101420] rounded-[28px] border border-zinc-200/80 dark:border-zinc-800/80 p-6">
-              <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                No students found matching your search.
-              </p>
-              <Button
-                onClick={() => handleOpenModal()}
-                className="mt-3 bg-red-600 hover:bg-red-500 text-white font-bold text-xs"
-              >
-                Add First Student
-              </Button>
-            </div>
-          )}
-        </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-center py-12 surface-card rounded-3xl p-6">
+            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+              No students found matching your search.
+            </p>
+            <Button
+              onClick={() => handleOpenModal()}
+              className="mt-3 text-xs"
+            >
+              Add First Student
+            </Button>
+          </div>
+        )}
 
         {/* Showing students count */}
         <div className="text-center py-2 pb-28 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
@@ -574,7 +587,7 @@ export default function Students() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
               <Input
                 type="text"
-                placeholder="Search students by name or phone..."
+                placeholder="Search by name, surname, batch, or phone..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9 bg-white dark:bg-zinc-900"
