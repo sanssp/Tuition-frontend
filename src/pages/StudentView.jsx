@@ -724,7 +724,10 @@ export default function StudentView() {
             </button>
             <button
               type="button"
-              onClick={() => { setPaymentAmount(student.monthlyFee || ''); setIsPayModalOpen(true); }}
+              onClick={() => {
+                setActiveTab('fees');
+                document.getElementById('student-view-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
               className="liquid-glass-red flex-1 sm:flex-none h-10 px-4 rounded-full text-xs font-bold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <IndianRupee className="w-3.5 h-3.5" />
@@ -734,7 +737,7 @@ export default function StudentView() {
         </div>
 
         {/* Mini Glanceable Stats Strip */}
-        <div className="relative z-10 grid grid-cols-3 gap-2 pt-3 border-t border-zinc-200/70 dark:border-white/[0.08]">
+        <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-3 border-t border-zinc-200/70 dark:border-white/[0.08]">
           <div className="surface-elevated rounded-2xl px-3 py-2 text-center">
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
               Attendance
@@ -751,39 +754,11 @@ export default function StudentView() {
               ₹{Number(student.monthlyFee || student.fees || 0).toLocaleString('en-IN')}
             </span>
           </div>
-          <div className="surface-elevated rounded-2xl px-3 py-2 text-center">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
-              Fee Status
-            </span>
-            {(() => {
-              const rawFeeStatus =
-                typeof student.feeStatus === 'string'
-                  ? student.feeStatus
-                  : typeof student.feeStatus === 'object' && student.feeStatus !== null
-                    ? student.feeStatus.status || (Number(student.feeStatus.pendingAmount || student.feeStatus.balance || 0) > 0 ? 'Pending' : 'Paid')
-                    : '';
-              const statusLabel = billingCycle?.isCurrentPaid
-                ? 'Paid'
-                : rawFeeStatus || 'Pending';
-              const isPaid = String(statusLabel).toLowerCase() === 'paid';
-              return (
-                <span
-                  className={`text-xs sm:text-sm font-heading font-extrabold mt-0.5 block ${
-                    isPaid
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-rose-500 dark:text-rose-400'
-                  }`}
-                >
-                  {statusLabel}
-                </span>
-              );
-            })()}
-          </div>
         </div>
       </div>
 
       {/* Main Navigation Segmented Tabs (Profile / Tuition / School / Fees / ID Card) */}
-      <div className="grid grid-cols-5 gap-1 sm:gap-1.5 surface-card p-1.5 rounded-2xl overflow-x-auto">
+      <div id="student-view-tabs" className="grid grid-cols-5 gap-1 sm:gap-1.5 surface-card p-1.5 rounded-2xl overflow-x-auto scroll-mt-20">
         <button
           onClick={() => setActiveTab('profile')}
           className={`py-2 px-1 sm:py-2.5 sm:px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 ${activeTab === 'profile'
