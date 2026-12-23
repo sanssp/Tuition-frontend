@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { startOfMonth, endOfMonth, eachDayOfInterval, format, parseISO, getDay, isBefore, startOfToday, getDaysInMonth, isValid } from 'date-fns';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useData } from '../context/DataContext';
@@ -1607,8 +1608,8 @@ export default function StudentView() {
       {/* ========================================================================= */}
       {/* EDIT PROFILE MODAL (3-Step Liquid Glass Stepper) */}
       {/* ========================================================================= */}
-      {isEditModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+      {isEditModalOpen && createPortal(
+        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4">
           <div
             className="bg-white/92 dark:bg-[#121622]/90 backdrop-blur-2xl border-t sm:border border-white/70 dark:border-white/[0.14] rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md p-6 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:pb-6 relative sheet-spring max-h-[92vh] overflow-y-auto"
           >
@@ -1869,18 +1870,19 @@ export default function StudentView() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ========================================================================= */}
       {/* RECORD PAYMENT MODAL */}
       {/* ========================================================================= */}
-      {isPayModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+      {isPayModalOpen && createPortal(
+        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4">
           <div
             className="bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md p-6 relative animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 duration-200 max-h-[90vh] overflow-y-auto"
             style={{
-              paddingBottom: 'calc(2.5rem + env(safe-area-inset-bottom, 0px))'
+              paddingBottom: 'calc(4rem + env(safe-area-inset-bottom, 0px))'
             }}
           >
             <button onClick={() => setIsPayModalOpen(false)} className="absolute top-6 right-6 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors">
@@ -1964,7 +1966,8 @@ export default function StudentView() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>

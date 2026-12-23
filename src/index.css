@@ -353,26 +353,23 @@ body {
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* 1. Gentle route/page entrance */
+/* 1. Gentle route/page entrance (opacity-only so position:fixed modals always anchor to viewport) */
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .page-enter {
-  animation: pageEnter 280ms var(--ease-spring) both;
-  will-change: opacity, transform;
+  animation: pageEnter 240ms var(--ease-spring) both;
 }
 
 /* 2. Staggered reveal for lists & card grids */
 .stagger-in > * {
-  animation: pageEnter 320ms var(--ease-spring) both;
+  animation: pageEnter 280ms var(--ease-spring) both;
 }
 .stagger-in > *:nth-child(1) { animation-delay: 20ms; }
 .stagger-in > *:nth-child(2) { animation-delay: 55ms; }
