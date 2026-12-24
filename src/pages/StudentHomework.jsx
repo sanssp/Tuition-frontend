@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { studentApi } from '../lib/api';
+import { useSearchParams } from 'react-router-dom';
 import { useStudentData } from '../context/StudentDataContext';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -16,7 +15,6 @@ import {
 import { HomeworkSkeleton } from '../components/ui/Skeleton';
 
 export default function StudentHomework() {
-  const navigate = useNavigate();
   const { getCached, fetchStudentDashboard } = useStudentData();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTuitionId = searchParams.get('tuitionId');
@@ -29,7 +27,7 @@ export default function StudentHomework() {
     const loadHomework = async () => {
       try {
         if (!getCached(selectedTuitionId)) setLoading(true);
-        const resData = await fetchStudentDashboard(selectedTuitionId);
+        const resData = await fetchStudentDashboard(selectedTuitionId, { force: true });
         setData(resData);
       } catch (err) {
         setError(err.response?.data?.message || 'Failed to fetch homework');

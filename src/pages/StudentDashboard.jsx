@@ -76,7 +76,7 @@ export default function StudentDashboard() {
   };
 
   useEffect(() => {
-    loadDashboard(false);
+    loadDashboard(true);
   }, [navigate, selectedTuitionId]);
 
   const tuitions = data?.tuitions || [];

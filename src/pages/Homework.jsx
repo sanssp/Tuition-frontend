@@ -127,22 +127,29 @@ export default function Homework() {
   const fetchHomework = async () => {
     setIsLoading(true);
     try {
-      const res = await api.get('/homework').catch(() => null);
-      if (res && Array.isArray(res.data)) {
+      const res = await api.get('/homework');
+      if (Array.isArray(res.data)) {
         setHomeworkList(res.data);
         localStorage.setItem('tutor_homework_cache', JSON.stringify(res.data));
       } else {
-        const cached = localStorage.getItem('tutor_homework_cache');
-        if (cached) {
-          setHomeworkList(JSON.parse(cached));
-        } else {
-          setHomeworkList([]);
-        }
+        throw new Error('The homework response was not a list.');
       }
     } catch (err) {
       console.error('Failed to load homework:', err);
       const cached = localStorage.getItem('tutor_homework_cache');
-      if (cached) setHomeworkList(JSON.parse(cached));
+      if (cached) {
+        try {
+          setHomeworkList(JSON.parse(cached));
+          toast.warning('Showing saved homework. Changes may not have synced to students.');
+        } catch (cacheError) {
+          console.error('Failed to read saved homework:', cacheError);
+          setHomeworkList([]);
+          toast.error('Could not load homework from the server.');
+        }
+      } else {
+        setHomeworkList([]);
+        toast.error('Could not load homework from the server.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -176,28 +183,10 @@ export default function Homework() {
         payloadData.append('image', formData.image);
       }
 
-      let createdItem = null;
-      try {
-        const res = await api.post('/homework', payloadData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        });
-        createdItem = res.data;
-      } catch (apiErr) {
-        console.warn('Backend /homework endpoint not reachable, saving locally:', apiErr);
-        createdItem = {
-          title: formData.title.trim(),
-          subject: formData.subject.trim(),
-          batchId: formData.batchId,
-          batchName: selectedBatch?.name || 'Assigned Batch',
-          dueDate: new Date(formData.dueDate).toISOString(),
-          description: formData.description.trim(),
-          createdAt: new Date().toISOString(),
-          _id: 'hw_' + Date.now(),
-          id: 'hw_' + Date.now(),
-          imageUrl: imagePreview || (formData.image ? URL.createObjectURL(formData.image) : null)
-        };
+      const res = await api.post('/homework', payloadData);
+      const createdItem = res.data;
+      if (!createdItem || typeof createdItem !== 'object') {
+        throw new Error('The server did not confirm the homework assignment.');
       }
 
       const updated = [createdItem, ...homeworkList];
@@ -208,7 +197,7 @@ export default function Homework() {
       handleCloseModal();
     } catch (err) {
       console.error(err);
-      toast.error('Failed to assign homework.');
+      toast.error(err.response?.data?.message || 'Could not assign homework. Check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -222,14 +211,14 @@ export default function Homework() {
     });
     if (!ok) return;
     try {
-      await api.delete(`/homework/${id}`).catch(() => null);
+      await api.delete(`/homework/${id}`);
       const updated = homeworkList.filter(item => (item._id !== id && item.id !== id));
       setHomeworkList(updated);
       localStorage.setItem('tutor_homework_cache', JSON.stringify(updated));
       toast.success('Homework deleted.');
     } catch (err) {
       console.error(err);
-      toast.error('Failed to delete homework assignment.');
+      toast.error(err.response?.data?.message || 'Failed to delete homework assignment.');
     }
   };
 
