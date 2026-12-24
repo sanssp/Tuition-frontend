@@ -20,6 +20,7 @@ import {
   ChevronDown,
   ChevronRight,
   MoreHorizontal,
+  LifeBuoy,
   GraduationCap,
   Sparkles,
   Building,
@@ -42,6 +43,7 @@ const navigation = [
   { name: "Homework", href: "/student/homework", icon: BookOpen },
   { name: "Fees", href: "/student/fees", icon: CreditCard },
   { name: "Announcements", href: "/student/announcements", icon: Megaphone },
+  { name: "Help & Support", href: "/student/support", icon: LifeBuoy },
 ];
 
 export function StudentLayout() {

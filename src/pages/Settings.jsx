@@ -1304,38 +1304,19 @@ export default function Settings({ initialTab = 'profile' }) {
                   Contact Developer
                 </h3>
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Need help or have feedback? Reach out directly.
+                  Browse FAQs and find the right developer contact.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-zinc-50 dark:bg-[#151a26] border border-zinc-200/70 dark:border-zinc-800/80 px-4 py-3">
-              <p className="text-sm font-bold text-zinc-900 dark:text-white">Sanjit Pal</p>
-              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 font-mono">
-                +91 83920 56130
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <a
-                href="tel:+918392056130"
-                aria-label="Call developer Sanjit Pal"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-white/[0.04] text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:border-emerald-500/40 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
-              >
-                <Phone className="w-4 h-4" />
-                Call
-              </a>
-              <a
-                href="https://wa.me/918392056130?text=Hi%20Sanjit%2C%20I%20need%20help%20with%20Setupclass."
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Message developer Sanjit Pal on WhatsApp"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                WhatsApp
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/support')}
+              className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
+            >
+              Open Help & Support
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </section>
         </div>
       )}

@@ -17,6 +17,7 @@ import {
   Search,
   Menu,
   Megaphone,
+  MessageCircle,
   User,
   ArrowLeft,
   MoreHorizontal,
@@ -57,6 +58,7 @@ function getPageTitle(pathname) {
   if (pathname === '/announcements') return 'Announcements';
   if (pathname === '/notifications') return 'Notifications';
   if (pathname === '/settings') return 'Profile & Settings';
+  if (pathname === '/support') return 'Help & Support';
   return 'Tuition Hub';
 }
 
@@ -245,6 +247,15 @@ export function DashboardLayout() {
               >
                 <Settings className="flex-shrink-0 mr-3 h-5 w-5 text-zinc-400 dark:text-zinc-500 group-hover:text-red-500" />{" "}
                 Settings
+              </NavLink>
+              <NavLink
+                to="/support"
+                className={({ isActive }) =>
+                  `group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-all ${isActive ? "bg-gradient-to-r from-emerald-500/10 to-transparent text-emerald-600 dark:text-emerald-400" : "text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-white/5"}`
+                }
+              >
+                <MessageCircle className="flex-shrink-0 mr-3 h-5 w-5 text-zinc-400 dark:text-zinc-500 group-hover:text-emerald-500" />
+                Help & Support
               </NavLink>
               <div className="mt-2 pt-2 border-t border-black/5 dark:border-white/5 flex items-center">
                 <div className="flex-shrink-0">
@@ -627,6 +638,31 @@ export function DashboardLayout() {
                             }`} />
                           </>
                         )}
+                      </NavLink>
+                      <NavLink
+                        to="/support"
+                        replace
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={({ isActive }) =>
+                          `group flex items-center justify-between px-3 py-2.5 rounded-2xl text-sm font-semibold transition-all active:scale-[0.98] ${
+                            isActive
+                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                              : "text-zinc-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-400"
+                          }`
+                        }
+                      >
+                        <div className="flex items-center min-w-0">
+                          <div className="w-8 h-8 rounded-xl flex items-center justify-center mr-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            <MessageCircle className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="block leading-tight">Help & Support</span>
+                            <span className="block mt-0.5 text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+                              FAQs & developer contacts
+                            </span>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
                       </NavLink>
                     </nav>
                   </div>

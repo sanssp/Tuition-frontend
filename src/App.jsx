@@ -29,6 +29,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const Announcements = lazy(() => import("./pages/Announcements"));
 const Homework = lazy(() => import("./pages/Homework"));
 const Settings = lazy(() => import("./pages/Settings"));
+const Support = lazy(() => import("./pages/Support"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Login = lazy(() => import("./pages/Login"));
@@ -109,6 +110,7 @@ function App() {
                     path="/student/notifications"
                     element={<StudentNotifications />}
                   />
+                  <Route path="/student/support" element={<Support />} />
                 </Route>
               </Route>
 
@@ -127,6 +129,7 @@ function App() {
                   <Route path="/announcements" element={<Announcements />} />
                   <Route path="/homework" element={<Homework />} />
                   <Route path="/settings" element={<Settings />} />
+                  <Route path="/support" element={<Support />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route
                     path="/overduestudents"
